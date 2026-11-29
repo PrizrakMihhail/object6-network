@@ -62,6 +62,7 @@
       <a class="nav-item leisure-link" id="leisureTab" href="#leisure" aria-controls="leisure"><span aria-hidden="true">▦</span><b>Досуг</b></a>
       <a class="nav-item" href="maztek.html?connect=1" aria-label="Лаборатория Мазтек"><span aria-hidden="true">⬡</span><b>Лаборатория Мазтек</b></a>
       <a class="nav-item" href="medicine.html" aria-label="Медблок"><span aria-hidden="true">✚</span><b>Медблок</b></a>
+      <a class="nav-item" id="adminLink" href="admin.html" hidden><span aria-hidden="true">⚙</span><b>Панель администратора</b></a>
       <div class="network-contours" role="group" aria-label="Контуры архива">
         <div class="nav-label">КОНТУРЫ</div>
         <button type="button" class="node-filter active" data-node="all" aria-pressed="true"><i class="amber"></i> Все узлы</button>
@@ -396,7 +397,6 @@
       </dl>
       <div class="network-actions">
         <button type="button" data-character-hack aria-haspopup="dialog">Взлом персонажа</button>
-        <a id="adminLink" href="admin.html" hidden>Панель администратора</a>
         <button type="button" id="logoutButton">Выйти</button>
       </div>
     </section>
@@ -449,7 +449,13 @@
       </header>
       <div class="microreader-status"><span id="lampStatus" aria-live="polite"><i></i> ЛАМПА: СТАБИЛЬНО</span><b id="clippingTitle"></b><span id="clippingCounter"></span></div>
       <figure class="microreader-stage" aria-live="polite">
-        <div class="microreader-glass"><img id="clippingImage" alt="" hidden></div>
+        <div class="microreader-glass">
+          <img id="clippingImage" alt="" hidden>
+          <div class="microreader-warmup" id="microreaderWarmup" hidden aria-hidden="true">
+            <span class="microreader-lamp"></span>
+            <div class="microreader-warmup-track"><span></span></div>
+          </div>
+        </div>
         <figcaption id="clippingCaption"></figcaption>
       </figure>
       <footer>

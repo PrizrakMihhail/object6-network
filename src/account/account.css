@@ -21,8 +21,7 @@
 }
 
 .mail-actions button,
-.network-dialog button,
-.network-dialog #adminLink {
+.network-dialog button {
   min-height: 2.5rem;
   padding: .4rem .75rem;
   border: 1px solid var(--line2);
@@ -33,8 +32,7 @@
 }
 
 .mail-actions button:hover,
-.network-dialog button:not(:disabled):hover,
-.network-dialog #adminLink:hover {
+.network-dialog button:not(:disabled):hover {
   border-color: var(--amber);
   color: var(--amber);
 }
@@ -124,7 +122,6 @@
 .network-muted { color: var(--muted); font-size: .8125rem; }
 
 .network-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.network-actions #adminLink { text-decoration: none; }
 
 .network-dialog button.network-primary {
   border-color: var(--amber);

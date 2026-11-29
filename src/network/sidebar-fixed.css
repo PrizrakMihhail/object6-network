@@ -3,6 +3,8 @@
  .sidebar .terminal-status{position:static;margin:2rem 11px 0}
 }
 
+.sidebar .nav-item[hidden] { display: none; }
+
 .docs-head {
   scroll-margin-block-start: 5rem;
 }
