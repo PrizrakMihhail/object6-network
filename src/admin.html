@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b0a">
+  <title>Администрирование — Сеть Объекта №6</title>
+  <link rel="stylesheet" href="network/styles.css">
+  <link rel="stylesheet" href="shared/theme.css">
+  <link rel="stylesheet" href="admin/admin.css">
+  <script src="shared/theme.js"></script>
+  <script src="admin/admin.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="На главную">
+      <span class="brand-mark">06</span>
+      <span><b>ОБЪЕКТ №6</b><small>INTERNAL RESEARCH NETWORK</small></span>
+    </a>
+    <a class="admin-back" href="index.html">← В Сеть</a>
+  </header>
+  <main class="admin-main">
+    <h1>Администрирование</h1>
+    <p id="adminStatus" class="admin-status" role="status">Проверка допуска…</p>
+    <button id="adminRetry" class="admin-button" type="button" hidden>Повторить</button>
+    <div id="adminWorkspace" hidden>
+      <nav class="admin-tabs" aria-label="Разделы администрирования">
+        <button type="button" data-admin-view="characters" aria-controls="adminCharacterFields" aria-pressed="true">Персонажи</button>
+        <button type="button" data-admin-view="statuses" aria-controls="adminStatusFields" aria-pressed="false">Статусы</button>
+      </nav>
+      <div class="admin-grid">
+        <section class="admin-directory" aria-labelledby="adminDirectoryTitle">
+          <h2 id="adminDirectoryTitle">Реестр персонажей</h2>
+          <label for="adminSearch">Поиск по имени, позывному или фракции</label>
+          <input id="adminSearch" type="search" autocomplete="off">
+          <ul id="adminCharacters" class="admin-characters"></ul>
+          <p id="adminEmpty" hidden>Персонажи не найдены.</p>
+        </section>
+        <section class="admin-editor" aria-labelledby="adminSelection">
+          <h2 id="adminSelection">Выберите персонажа</h2>
+          <p id="adminIdentity" class="admin-identity" hidden></p>
+          <form id="adminForm" hidden>
+            <fieldset id="adminCharacterFields" class="admin-fields" aria-label="Персонаж">
+              <label>Имя персонажа <input name="character_name" maxlength="100" required></label>
+              <label>Фракция <input name="faction" maxlength="100"></label>
+            </fieldset>
+            <fieldset id="adminStatusFields" class="admin-fields" aria-label="Статусы" disabled hidden>
+              <label>Игровой статус
+                <select name="character_status">
+                  <option value="active">Активен</option>
+                  <option value="inactive">Неактивен</option>
+                </select>
+              </label>
+              <label>Сложность взлома <input type="number" name="hack_difficulty" min="0" max="6" step="1" required></label>
+              <label>Уровень хакера
+                <select name="hacker_level">
+                  <option value="0">0 · 1 попытка</option>
+                  <option value="1">1 · 3 попытки</option>
+                  <option value="2">2 · 3 попытки</option>
+                </select>
+              </label>
+              <dl class="admin-attempts">
+                <div><dt>Использовано попыток</dt><dd id="adminAttempts">—</dd></div>
+                <div><dt>Первая попытка</dt><dd id="adminFirstAttempt">—</dd></div>
+              </dl>
+              <label class="admin-checkbox"><input type="checkbox" name="reset_attempts"> Сбросить использованные попытки и время первой попытки</label>
+            </fieldset>
+            <button class="admin-button admin-save" type="submit">Сохранить</button>
+            <p class="admin-status" id="adminSaveStatus" role="status"></p>
+          </form>
+          <form id="adminAssignment" class="admin-assignment" hidden>
+            <label for="adminPlayer">Игрок из Player Portal</label>
+            <select id="adminPlayer" name="player"></select>
+            <p class="admin-identity" id="adminPlayerAssignment"></p>
+            <button class="admin-button" type="submit">Сохранить назначение</button>
+            <p class="admin-status" id="adminAssignmentStatus" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

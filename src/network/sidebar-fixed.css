@@ -13,7 +13,7 @@
 
 @media (max-width: 800px) {
   .docs-head {
-    scroll-margin-block-start: 8.25rem;
+    scroll-margin-block-start: 4.5rem;
   }
 
   .archive-contour-select {

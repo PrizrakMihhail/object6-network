@@ -1,0 +1,85 @@
+.mobile-menu-toggle,
+.mobile-network-status { display: none; }
+
+@media (max-width: 800px) {
+  :root { --mobile-header-height: 3.6rem; }
+
+  .topbar {
+    display: flex;
+    height: var(--mobile-header-height);
+    padding-inline: .4rem;
+    gap: .3rem;
+  }
+
+  .topbar .brand { flex: 0 0 auto; padding-inline: .2rem; }
+  .topbar .system-line {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: .7rem;
+    letter-spacing: 0;
+  }
+  .topbar .network-location,
+  .topbar > .theme-switch { display: none; }
+  .mobile-network-status { display: flex; align-items: center; gap: .35rem; }
+  .mobile-network-status i { flex: 0 0 7px; }
+  .topbar .mail-actions { flex: 0 0 auto; padding: 0; }
+  .topbar .mail-actions button { padding-inline: .45rem; }
+  .topbar .user-chip {
+    flex: 0 0 auto;
+    justify-content: center;
+    margin: 0;
+    min-width: 2.6rem;
+    padding-inline: .35rem;
+  }
+  .topbar .user-chip b { display: block; }
+  .topbar .user-chip span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .mobile-menu-toggle {
+    display: grid;
+    flex: 0 0 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    border: 1px solid var(--line2);
+    background: var(--panel2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .mobile-menu-toggle span {
+    width: 1rem;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -.32rem currentColor, 0 .32rem currentColor;
+  }
+  .mobile-menu-toggle[aria-expanded="true"] { color: var(--amber); border-color: currentColor; }
+
+  #networkNavigation {
+    display: none;
+    position: fixed;
+    z-index: 9;
+    inset: var(--mobile-header-height) 0 auto auto;
+    width: min(23rem, 100%);
+    max-height: calc(100dvh - var(--mobile-header-height));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .55rem .7rem max(.7rem, env(safe-area-inset-bottom));
+    background: var(--bg);
+    border: 1px solid var(--line2);
+    box-shadow: 0 .75rem 2rem #0008;
+  }
+  #networkNavigation.mobile-menu-open { display: block; }
+  #networkNavigation .nav-item { width: 100%; min-height: 44px; margin: 0; }
+  #networkNavigation :is(.nav-item b, .nav-item em) { display: block; }
+  #networkNavigation .theme-switch { margin: .65rem 0 0; }
+  #networkNavigation .theme-switch button { flex: 1 1 auto; min-height: 44px; }
+}
+
+@media (max-width: 420px) {
+  .topbar .brand > span:last-child { display: none; }
+}

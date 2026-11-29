@@ -16,10 +16,9 @@ select
   id_number,
   username,
   test_password,
-  public.object6_register(
+  public.object6_character_register(
     p_username => username,
-    p_roles => array['CITIZEN']::text[],
-    p_hack_word => null::text,
+    p_name => username,
     p_id_number => id_number,
     p_password => test_password
   ) as registration

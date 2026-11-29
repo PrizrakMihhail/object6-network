@@ -1,4 +1,5 @@
 import { requestData } from '../shared/supabase-api.js';
+import { getNetworkSession, saveNetworkSession } from '../shared/network-session.js';
 
 const byId = id => document.getElementById(id);
 const accountDialog = byId('accessDialog');
@@ -12,11 +13,9 @@ const inboxStatus = byId('inboxStatus');
 const inboxList = byId('inboxList');
 const messageDetail = byId('messageDetail');
 const logoutButton = byId('logoutButton');
-const rolePicker = registrationForm.querySelector('details');
 const notifications = byId('messageNotifications');
 const mailUnread = byId('mailUnread');
 const mailTabs = document.querySelectorAll('[data-mail-view]');
-const sessionKey = 'object6-session';
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const encoder = new TextEncoder();
 
@@ -24,13 +23,13 @@ const errors = {
   invalid_credentials: 'Неверное имя пользователя или пароль.',
   login_throttled: 'Слишком много попыток входа. Попробуйте через минуту.',
   invalid_registration: 'Проверьте имя, код документа и пароль.',
-  invalid_roles: 'Выберите хотя бы одну роль.',
-  restricted_roles: 'Роль MEDIC назначается администратором.',
-  invalid_secret_length: 'Пароль и слово для взлома могут занимать до 72 байт каждое.',
+  invalid_secret_length: 'Пароль может занимать до 72 байт.',
   identity_taken: 'Это имя пользователя или код документа уже заняты.',
   document_registered: 'Не удалось зарегистрироваться. Пользователь с таким ID уже существует и имеет пароль.',
   document_ambiguous: 'С этим кодом документа найдено несколько профилей. Обратитесь к администратору.',
-  activation_requires_admin: 'Для профиля с ролью MEDIC пароль задаёт администратор.',
+  activation_requires_admin: 'Для этого профиля пароль задаёт администратор.',
+  character_unassigned: 'Мастера ещё не подтвердили персонажа для этого аккаунта.',
+  character_inactive: 'Этот персонаж сейчас недоступен для входа.',
   session_expired: 'Сессия истекла. Войдите снова.',
   invalid_message: 'Заполните поля «Кому», «Тема» и «Сообщение».',
   recipient_not_found: 'Получатель с таким именем или кодом документа не найден.',
@@ -39,9 +38,9 @@ const errors = {
   message_not_found: 'Сообщение больше недоступно.',
   service_unavailable: 'Служба аккаунтов и сообщений ещё не подключена.'
 };
+const endedSessionErrors = new Set(['session_expired', 'character_unassigned', 'character_inactive']);
 
-let sessionToken = null;
-try { sessionToken = sessionStorage.getItem(sessionKey); } catch { /* Storage can be disabled. */ }
+let sessionToken = getNetworkSession();
 
 let profile = null;
 let loginTarget = null;
@@ -106,14 +105,14 @@ function setSession(token, user = null) {
   }
   sessionToken = token;
   profile = user;
-  try {
-    if (token) sessionStorage.setItem(sessionKey, token);
-    else sessionStorage.removeItem(sessionKey);
-  } catch { /* The session still works in memory. */ }
+  saveNetworkSession(token);
 
-  byId('accountButtonLabel').textContent = user?.username ?? 'Войти';
+  byId('accountButtonLabel').textContent = user?.name || user?.username || 'Войти';
+  byId('profileName').textContent = user?.name || user?.username || '—';
+  byId('profileFaction').textContent = user?.faction || '—';
   byId('profileUsername').textContent = user?.username ?? '';
   byId('profileRoles').textContent = user?.roles?.join(', ') || '—';
+  byId('adminLink').hidden = user?.can_administer !== true;
   if (!token) {
     pendingSend = null;
     composeForm.reset();
@@ -157,7 +156,10 @@ async function loadNotifications(token) {
     }
   } catch (error) {
     if (notificationRequest !== request) return;
-    if (error.message === 'session_expired') setSession(null);
+    if (endedSessionErrors.has(error.message)) {
+      setSession(null);
+      showNotice(errors[error.message]);
+    }
     else console.warn('Message notifications unavailable:', error.message);
   } finally {
     if (notificationRequest === request) notificationRequest = null;
@@ -200,7 +202,7 @@ async function restoreSession() {
     const user = await rpc('profile', { p_token: sessionToken });
     setSession(sessionToken, user);
   } catch (error) {
-    if (error.message !== 'session_expired') throw error;
+    if (!endedSessionErrors.has(error.message)) throw error;
     setSession(null);
   }
 }
@@ -280,27 +282,19 @@ onSubmit(loginForm, accountStatus, async data => {
   else showNotice('Вы вошли в сеть.');
 });
 
-function updateRoles() {
-  const roles = new FormData(registrationForm).getAll('role');
-  byId('selectedRoles').textContent = roles.join(', ') || 'Для нового профиля';
-}
-
 onSubmit(registrationForm, accountStatus, async data => {
   const username = data.get('username').trim();
+  const name = data.get('character_name').trim();
   const idNumber = data.get('id_number').trim();
-  const roles = data.getAll('role');
   const password = data.get('password');
-  const hackWord = data.get('hack_word').trim();
-  if (!username || !idNumber) throw new Error('invalid_registration');
-  if ([password, hackWord].some(secret => encoder.encode(secret).length > 72)) {
+  if (!username || !name || !idNumber) throw new Error('invalid_registration');
+  if (encoder.encode(password).length > 72) {
     throw new Error('invalid_secret_length');
   }
-  await rpc('register', {
-    p_username: username, p_roles: roles, p_hack_word: hackWord || null, p_id_number: idNumber, p_password: password
+  await rpc('character_register', {
+    p_username: username, p_name: name, p_id_number: idNumber, p_password: password
   });
   registrationForm.reset();
-  rolePicker.open = false;
-  updateRoles();
   loginForm.elements.namedItem('username').value = username;
   if (accountDialog.open) {
     showAccount('login', 'Пользователь зарегистрирован. Войдите с новым паролем.');
@@ -324,11 +318,11 @@ logoutButton.addEventListener('click', async () => {
 });
 
 function handleMailError(error, status, dialog, target) {
-  if (error.message === 'session_expired') {
+  if (endedSessionErrors.has(error.message)) {
     setSession(null);
     if (dialog.open) {
       dialog.close();
-      requireLogin(target, errors.session_expired);
+      requireLogin(target, errors[error.message]);
     }
   } else showError(status, error);
 }
@@ -356,7 +350,7 @@ onSubmit(composeForm, inboxStatus, async data => {
   } catch (error) {
     if (token !== sessionToken) return;
     if (error.message === 'message_conflict') pendingSend = null;
-    if (mailView === 'compose' || error.message === 'session_expired') {
+    if (mailView === 'compose' || endedSessionErrors.has(error.message)) {
       handleMailError(error, inboxStatus, inboxDialog, 'mail');
     }
   }
@@ -412,7 +406,7 @@ async function selectMailView(view, messageUuid, reply) {
     inboxList.hidden = true;
     if (reply) {
       composeForm.reset();
-      recipientInput.value = reply.sender;
+      recipientInput.value = reply.sender_username || reply.sender;
       recipientInput.readOnly = true;
       const originalTitle = Array.from(reply.title || 'Без темы').slice(0, 116).join('');
       composeForm.elements.namedItem('title').value = `Re: ${originalTitle}`;
@@ -516,7 +510,6 @@ byId('mailButton').addEventListener('click', () => openNetwork('mail'));
 for (const tab of mailTabs) tab.addEventListener('click', () => selectMailView(tab.dataset.mailView));
 byId('showRegistration').addEventListener('click', () => showAccount('registration'));
 byId('showLogin').addEventListener('click', () => showAccount('login'));
-rolePicker.addEventListener('change', updateRoles);
 byId('backToInbox').addEventListener('click', () => {
   messageDetail.hidden = true;
   inboxList.hidden = false;
@@ -530,7 +523,6 @@ accountDialog.addEventListener('close', () => {
   loginTarget = null;
   loginForm.elements.namedItem('password').value = '';
   registrationForm.elements.namedItem('password').value = '';
-  registrationForm.elements.namedItem('hack_word').value = '';
 });
 inboxDialog.addEventListener('close', clearInbox);
 verifySession().catch(() => { /* Opening an account action retries a temporary connection failure. */ });

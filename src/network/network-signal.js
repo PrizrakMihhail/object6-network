@@ -2,6 +2,7 @@
  const widget=document.querySelector('.terminal-status'),bar=widget?.querySelector('.meter span'),status=widget?.querySelector('b'),top=document.querySelector('.system-line');
  if(!widget||!bar||!status)return;
  const indicator=status.querySelector('i'),pingLabel=widget.querySelector('small:last-child');
+ const mobileLabel=document.getElementById('mobileNetworkStatus');
  const label=document.createElement('span');label.textContent=' СТАБИЛЬНО';status.replaceChildren(indicator,label);
  let timer;
  function update(){
@@ -11,6 +12,7 @@
   bar.style.width=level.toFixed(1)+'%';
   widget.classList.toggle('signal-unstable',unstable);top?.classList.toggle('signal-unstable',unstable);
   label.textContent=unstable?' НЕ СТАБИЛЬНО':' СТАБИЛЬНО';
+  if(mobileLabel)mobileLabel.textContent=unstable?'Сеть нестабильна':'Сеть стабильна';
   bar.parentElement.setAttribute('aria-label',`Уровень соединения: ${Math.round(level)}%, ${unstable?'не стабильно':'стабильно'}`);
   timer=setTimeout(update,2500+Math.random()*4500);
  }

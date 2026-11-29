@@ -1,0 +1,186 @@
+import { getNetworkSession } from './network-session.js';
+import { requestData } from './supabase-api.js';
+
+const errorMessages = {
+  hack_target_not_found: 'Персонаж не найден.',
+  hack_target_ambiguous: 'Найдено несколько персонажей. Укажите позывной или номер документа.',
+  hack_self_target: 'Нельзя взломать профиль своего персонажа.',
+  hack_invalid_guess: 'Выберите слово из текущего дампа.',
+  character_unassigned: 'Для взлома нужен подтверждённый персонаж.',
+  character_inactive: 'Этот персонаж сейчас неактивен.',
+  session_expired: 'Сессия истекла. Войдите снова.',
+  service_unavailable: 'Служба взлома недоступна.'
+};
+
+const dateFormat = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' });
+
+async function requestHack(command, parameters) {
+  const response = await requestData(`rpc/object6_${command}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parameters),
+    timeout: 10000
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result?.code === 'PGRST202' ? 'service_unavailable' : result?.message);
+  }
+  return result;
+}
+
+const stylesheet = document.createElement('link');
+stylesheet.rel = 'stylesheet';
+stylesheet.href = new URL('./character-hack.css', import.meta.url).href;
+document.head.append(stylesheet);
+
+function createCharacterHack() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'character-hack-dialog';
+  dialog.setAttribute('aria-labelledby', 'characterHackTitle');
+  dialog.innerHTML = `
+    <header>
+      <h2 id="characterHackTitle">Взлом персонажа</h2>
+      <button type="button" data-hack-close aria-label="Закрыть взлом">×</button>
+    </header>
+    <form>
+      <label>Имя, позывной или номер документа
+        <input name="character" type="text" autocomplete="off" maxlength="120" required>
+      </label>
+      <button type="submit">Получить дамп</button>
+    </form>
+    <p data-hack-attempts></p>
+    <p role="status" tabindex="-1"></p>
+    <div class="character-hack-candidates" role="group" aria-label="Слова из дампа"></div>
+  `;
+  document.body.append(dialog);
+
+  const form = dialog.querySelector('form');
+  const input = form.elements.namedItem('character');
+  const submit = form.querySelector('button[type="submit"]');
+  const info = dialog.querySelector('[data-hack-attempts]');
+  const status = dialog.querySelector('[role="status"]');
+  const candidates = dialog.querySelector('.character-hack-candidates');
+  let currentRequest = null;
+  let opener;
+
+  function showStatus(message = '', isError = false) {
+    status.textContent = message;
+    status.toggleAttribute('data-error', isError);
+  }
+
+  function updateAttempts(state) {
+    const deadline = state.resets_at && dateFormat.format(new Date(state.resets_at));
+    info.textContent = `Уровень хакера: ${state.hacker_level}. Попытки: ${state.remaining} из ${state.attempts}.`
+      + (deadline ? ` Обновление в ${deadline}.` : '');
+  }
+
+  function setBusy(busy) {
+    submit.disabled = busy;
+    for (const button of candidates.querySelectorAll('button:not([data-used])')) button.disabled = busy;
+  }
+
+  async function execute(command, parameters, render) {
+    if (currentRequest) return;
+    const token = getNetworkSession();
+    if (!token) {
+      showStatus(errorMessages.session_expired, true);
+      return;
+    }
+    const request = {};
+    currentRequest = request;
+    setBusy(true);
+    dialog.setAttribute('aria-busy', 'true');
+    try {
+      const result = await requestHack(command, { p_token: token, ...parameters });
+      if (currentRequest === request && token === getNetworkSession() && dialog.open) {
+        updateAttempts(result);
+        render(result);
+      }
+    } catch (error) {
+      if (currentRequest === request && token === getNetworkSession() && dialog.open) {
+        showStatus(errorMessages[error.message] || 'Не удалось связаться с сервером. Попробуйте ещё раз.', true);
+      }
+    } finally {
+      if (currentRequest === request) {
+        currentRequest = null;
+        setBusy(false);
+        dialog.removeAttribute('aria-busy');
+      }
+    }
+  }
+
+  function renderChallenge(state) {
+    candidates.replaceChildren();
+    if (state.status === 'success') {
+      const { name, faction } = state.dossier;
+      showStatus(`Взлом выполнен. Персонаж: ${name}. Фракция: ${faction || 'не указана'}.`);
+    } else if (state.status === 'impossible') {
+      showStatus('Этот профиль невозможно взломать.', true);
+    } else if (state.status === 'exhausted') {
+      showStatus('Попытки закончились. Дождитесь их обновления.', true);
+    } else if (state.status === 'stale') {
+      showStatus('Дамп устарел. Запросите новый.', true);
+    } else {
+      showStatus(`Сложность: ${state.difficulty}. Найдите слово. Дамп показывает число букв на правильных местах.`);
+    }
+
+    const guesses = new Map((state.guesses || []).map(({ word, likeness }) => [word, likeness]));
+    if (state.status === 'challenge' || state.status === 'exhausted') {
+      for (const word of state.candidates || []) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        const used = guesses.has(word);
+        button.textContent = used ? `${word} · ${guesses.get(word)} из ${word.length}` : word;
+        button.toggleAttribute('data-used', used || state.status === 'exhausted');
+        button.disabled = true;
+        button.addEventListener('click', () => execute('hack_guess', {
+          p_challenge: state.challenge_id,
+          p_guess: word
+        }, renderChallenge));
+        candidates.append(button);
+      }
+    }
+    status.focus();
+  }
+
+  dialog.querySelector('[data-hack-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    currentRequest = null;
+    setBusy(false);
+    dialog.removeAttribute('aria-busy');
+    if (opener?.isConnected) opener.focus();
+    opener = null;
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!input.value.trim()) {
+      showStatus('Введите имя, позывной или номер документа.', true);
+      return;
+    }
+    showStatus();
+    candidates.replaceChildren();
+    execute('hack_start', { p_target: input.value.trim() }, renderChallenge);
+  });
+
+  return button => {
+    if (dialog.open) return;
+    opener = button;
+    form.reset();
+    input.value = button.dataset.hackTarget ?? '';
+    candidates.replaceChildren();
+    info.textContent = '';
+    showStatus();
+    dialog.showModal();
+    input.focus();
+    execute('hack_status', {}, () => {});
+  };
+}
+
+let openCharacterHack;
+document.addEventListener('click', event => {
+  const button = event.target instanceof Element && event.target.closest('button[data-character-hack]');
+  if (!button) return;
+  event.preventDefault();
+  openCharacterHack ??= createCharacterHack();
+  openCharacterHack(button);
+});

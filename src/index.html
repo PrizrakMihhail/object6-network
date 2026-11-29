@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="shared/theme.css">
   <link rel="stylesheet" href="shared/shard.css">
   <link rel="stylesheet" href="account/account.css">
+  <link rel="stylesheet" href="network/mobile-menu.css">
   <script src="shared/theme.js"></script>
 </head>
 <body>
@@ -29,7 +30,8 @@
       <span><b>ОБЪЕКТ №6</b><small>INTERNAL RESEARCH NETWORK</small></span>
     </a>
     <div class="system-line">
-      <span><i></i> СЕТЬ: ФРИСИТИ</span><span class="desktop-only">UTC 2176-04-07 21:42</span>
+      <span class="network-location"><i aria-hidden="true"></i> СЕТЬ: ФРИСИТИ</span><span class="desktop-only">UTC 2176-04-07 21:42</span>
+      <span class="mobile-network-status"><i aria-hidden="true"></i> <span id="mobileNetworkStatus">Сеть стабильна</span></span>
     </div>
     <div class="theme-switch" role="group" aria-label="Тема интерфейса">
       <button type="button" data-theme-choice="standard" aria-pressed="true">Стандарт</button>
@@ -42,11 +44,14 @@
     <button type="button" class="user-chip" id="accessButton" aria-haspopup="dialog">
       <span id="accountButtonLabel">Войти</span><b aria-hidden="true">⌁</b>
     </button>
+    <button type="button" id="mobileMenuToggle" class="mobile-menu-toggle" aria-label="Меню сети" aria-expanded="false" aria-controls="networkNavigation">
+      <span aria-hidden="true"></span>
+    </button>
   </header>
   <aside id="messageNotifications" class="message-notifications" aria-label="Новые сообщения" aria-live="polite"></aside>
 
   <div class="shell">
-    <nav class="sidebar" aria-label="Разделы сети">
+    <nav id="networkNavigation" class="sidebar" aria-label="Разделы сети">
       <div class="nav-label">СИСТЕМА</div>
       <button class="nav-item active" data-view="overview"><span>⌂</span><b>Обзор сети</b></button>
       <button class="nav-item" data-view="archive"><span>▤</span><b>Архивы</b><em>28</em></button>
@@ -368,27 +373,14 @@
       <label>Имя пользователя
         <input name="username" type="text" autocomplete="username" maxlength="64" required>
       </label>
+      <label>Имя персонажа
+        <input name="character_name" type="text" maxlength="64" required>
+      </label>
       <label>Код документа
         <input name="id_number" type="text" autocomplete="off" maxlength="64" required>
       </label>
-      <details class="role-picker">
-        <summary>Роли <span id="selectedRoles" class="network-muted">Для нового профиля</span></summary>
-        <p class="network-muted">Оставьте выбор пустым, чтобы сохранить роли существующего профиля.</p>
-        <fieldset aria-label="Роли пользователя">
-          <label><input name="role" type="checkbox" value="ADMIN"> ADMIN</label>
-          <label><input name="role" type="checkbox" value="CITIZEN"> CITIZEN</label>
-          <label><input name="role" type="checkbox" value="HACKER"> HACKER</label>
-          <label><input name="role" type="checkbox" value="SCIENTIST"> SCIENTIST</label>
-          <label><input name="role" type="checkbox" value="ENGINEER"> ENGINEER</label>
-          <label><input name="role" type="checkbox" value="LAB1"> LAB1</label>
-          <label><input name="role" type="checkbox" value="LAB2"> LAB2</label>
-        </fieldset>
-      </details>
       <label>Пароль <span class="network-muted">От 8 символов</span>
         <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-      </label>
-      <label>Слово для взлома <span class="network-muted">Необязательно</span>
-        <input name="hack_word" type="password" autocomplete="off" maxlength="72">
       </label>
       <div class="network-actions">
         <button type="submit" class="network-primary">Зарегистрировать</button>
@@ -397,10 +389,16 @@
     </form>
     <section id="accountProfile" hidden>
       <dl class="profile-summary">
+        <dt>Имя персонажа</dt><dd id="profileName"></dd>
+        <dt>Фракция</dt><dd id="profileFaction"></dd>
         <dt>Имя пользователя</dt><dd id="profileUsername"></dd>
         <dt>Роли</dt><dd id="profileRoles"></dd>
       </dl>
-      <button type="button" id="logoutButton">Выйти</button>
+      <div class="network-actions">
+        <button type="button" data-character-hack aria-haspopup="dialog">Взлом персонажа</button>
+        <a id="adminLink" href="admin.html" hidden>Панель администратора</a>
+        <button type="button" id="logoutButton">Выйти</button>
+      </div>
     </section>
   </dialog>
 
@@ -540,7 +538,9 @@
   <script type="module" src="network/routing.js"></script>
   <script type="module" src="network/structures.js"></script>
   <script type="module" src="account/account.js"></script>
+  <script type="module" src="shared/character-hack.js"></script>
   <script src="network/network-signal.js"></script>
+  <script src="network/mobile-menu.js" defer></script>
   <script type="application/json" id="microreaderCatalog">[]</script>
   <script src="microreader/microreader.js"></script>
   <script src="shared/keyboard.js"></script>
