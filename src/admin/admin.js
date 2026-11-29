@@ -23,7 +23,7 @@ const assignButton = assignment.querySelector('[type="submit"]');
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const names = new Intl.Collator('ru', { sensitivity: 'base' });
 const errors = {
-  admin_access_denied: 'Для панели необходим административный допуск.',
+  admin_access_denied: 'Для панели нужен активный персонаж с ролью ADMIN.',
   session_expired: 'Войдите в сеть, чтобы открыть панель.',
   admin_invalid_character: 'Проверьте имя и фракцию персонажа.',
   admin_invalid_status: 'Проверьте статус, сложность и уровень хакера.',
