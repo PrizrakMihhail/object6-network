@@ -152,7 +152,7 @@
     mapOverride = event.detail;
     refresh();
   });
-  node.addEventListener('click', () => {
+  node.addEventListener('reactor-open', () => {
     if (dialog.open) return;
     if (stableUntil > Date.now()) showView('stable');
     else startRound();

@@ -100,6 +100,7 @@ function setSession(token, user = null) {
   sessionToken = token;
   profile = user;
   saveNetworkSession(token);
+  window.dispatchEvent(new Event('network-session-change'));
 
   byId('accountButtonLabel').textContent = user?.name || user?.username || 'Войти';
   byId('profileName').textContent = user?.name || user?.username || '—';

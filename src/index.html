@@ -8,6 +8,7 @@
   <title>Сеть Объекта №6</title>
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="network/routing.css">
+  <link rel="stylesheet" href="network/portals.css">
   <link rel="stylesheet" href="network/reactor.css">
   <link rel="stylesheet" href="network/sidebar-fixed.css">
   <link rel="stylesheet" href="network/network-signal.css">
@@ -15,9 +16,9 @@
   <link rel="stylesheet" href="microreader/microreader-effects.css">
   <link rel="stylesheet" href="shared/logo.css">
   <link rel="stylesheet" href="shared/keyboard.css">
-  <link rel="stylesheet" href="leisure/leisure.css">
-  <link rel="stylesheet" href="shared/theme.css">
-  <link rel="stylesheet" href="shared/shard.css">
+  <link rel="stylesheet" href="leisure/leisure.css?v=portals-1">
+  <link rel="stylesheet" href="shared/theme.css?v=portals-1">
+  <link rel="stylesheet" href="shared/shard.css?v=portals-1">
   <link rel="stylesheet" href="account/account.css">
   <link rel="stylesheet" href="network/mobile-menu.css">
   <script src="shared/theme.js"></script>
@@ -58,8 +59,10 @@
       <button class="nav-item" data-view="mail"><span>□</span><b>Почтовый узел</b><em>4</em></button>
       <button class="nav-item" data-view="projects"><span>◇</span><b>Проекты</b><em>7</em></button>
       <button class="nav-item" data-view="intercepts"><span>⌁</span><b>Перехваты</b><em class="alert-count">3</em></button>
+      <a class="nav-item portal-link" data-network-tab="rnd" href="#rnd" aria-controls="rnd"><span aria-hidden="true">⌘</span><b>РНД</b></a>
+      <a class="nav-item portal-link" data-network-tab="press" href="#press" aria-controls="press"><span aria-hidden="true">▤</span><b>Пресса</b></a>
       <a class="nav-item fourth-link" href="fourth.html?connect=1"><img class="nav-logo" src="assets/g4-logo-red-v1.png" alt=""><b>Четвёртая Передача</b><em>OUT</em></a>
-      <a class="nav-item leisure-link" id="leisureTab" href="#leisure" aria-controls="leisure"><span aria-hidden="true">▦</span><b>Досуг</b></a>
+      <a class="nav-item leisure-link" data-network-tab="leisure" href="#leisure" aria-controls="leisure"><span aria-hidden="true">▦</span><b>Досуг</b></a>
       <a class="nav-item" href="maztek.html?connect=1" aria-label="Лаборатория Мазтек"><span aria-hidden="true">⬡</span><b>Лаборатория Мазтек</b></a>
       <a class="nav-item" href="medicine.html" aria-label="Медблок"><span aria-hidden="true">✚</span><b>Медблок</b></a>
       <a class="nav-item" id="adminLink" href="admin.html" hidden><span aria-hidden="true">⚙</span><b>Панель администратора</b></a>
@@ -98,93 +101,6 @@
 
       <section class="workspace">
         <div class="content-column">
-          <div class="section-head">
-            <div><p class="eyebrow">МАРШРУТИЗАЦИЯ</p><h2>КАРТА УЗЛОВ</h2></div>
-            <div class="segmented routing-switch" role="group" aria-label="Режим карты">
-              <button type="button" class="active" aria-pressed="true" aria-controls="routing-systems">СИСТЕМЫ</button>
-              <button type="button" aria-pressed="false" aria-controls="routing-structures">СТРУКТУРЫ</button>
-            </div>
-          </div>
-
-          <section class="routing-map" id="routing-systems" aria-label="Системы">
-            <div class="routing-graph">
-              <svg class="routing-lines" aria-hidden="true"></svg>
-              <button type="button" aria-haspopup="dialog" class="routing-node routing-hub" data-structure-slug="life-support" data-condition="ok">
-                <span class="routing-name">Система жизнеобеспечения</span>
-                <span class="routing-status">Рабочее состояние</span>
-                <span class="routing-description">Целостность около 75%</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="water-supply" data-condition="ok">
-                <span class="routing-name">Водоснабжение</span>
-                <span class="routing-status">Восстановлено</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" aria-controls="reactorDialog" class="routing-node" id="reactorNode" data-structure-slug="electric-power" data-condition="critical">
-                <span class="routing-name">Электроэнергия</span>
-                <span class="routing-status">Критический</span>
-                <span class="routing-description">Цепь реактора разомкнута. Требуется синхронизация роторов.</span>
-                <span class="reactor-map-power" id="reactorMapPower">Генераторы · 5 кВт</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="external-comms" data-condition="warn">
-                <span class="routing-name">Связь с внешним миром</span>
-                <span class="routing-status">Работает с перебоями</span>
-                <span class="routing-description">Антенны повреждены. Наземная линия работает с перебоями.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="blast-door" data-condition="ok">
-                <span class="routing-name">Гермодверь в Объект №6</span>
-                <span class="routing-status">Не повреждена</span>
-              </button>
-            </div>
-          </section>
-          <section class="routing-map" id="routing-structures" aria-label="Структуры" hidden>
-            <div class="routing-graph">
-              <svg class="routing-lines" aria-hidden="true"></svg>
-              <button type="button" aria-haspopup="dialog" class="routing-node routing-hub" data-structure-slug="general-condition" data-condition="ok">
-                <span class="routing-name">Общее состояние</span>
-                <span class="routing-status">Приемлемое</span>
-              </button>
-              <a href="medicine.html" class="routing-node" data-structure-slug="medical-block" data-condition="ok">
-                <span class="routing-name">Медблок</span>
-                <span class="routing-status">Хорошее состояние</span>
-                <span class="routing-description">Повреждения минимальные.</span>
-              </a>
-              <button type="button" aria-haspopup="dialog" aria-controls="plazaDialog" class="routing-node" id="plazaNode" data-structure-slug="plaza" data-condition="warn">
-                <span class="routing-name">Плаза</span>
-                <span class="routing-status">Среднее состояние</span>
-                <span class="routing-description">Взрывы и пожары повредили часть помещений.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="rnd-headquarters" data-condition="ok">
-                <span class="routing-name">Штаб РНД</span>
-                <span class="routing-status">Хорошее состояние</span>
-                <span class="routing-description">Практически не пострадал.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="armory" data-condition="ok">
-                <span class="routing-name">Оружейная</span>
-                <span class="routing-status">Хорошее состояние</span>
-                <span class="routing-description">Повреждений нет.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="checkpoint" data-condition="ok">
-                <span class="routing-name">КПП</span>
-                <span class="routing-status">Хорошее состояние</span>
-                <span class="routing-description">Повреждений нет.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="gendarmerie" data-condition="warn">
-                <span class="routing-name">Жандармерия</span>
-                <span class="routing-status">Среднее состояние</span>
-                <span class="routing-description">Многочисленные повреждения после штурма Ганнибалом.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="free-compartment" data-condition="warn">
-                <span class="routing-name">Свободный отсек</span>
-                <span class="routing-status">Среднее состояние</span>
-                <span class="routing-description">Повреждения от пожара.</span>
-              </button>
-              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="druzhba" data-condition="warn">
-                <span class="routing-name">«Дружба»</span>
-                <span class="routing-status">Среднее состояние</span>
-                <span class="routing-description">Повреждения от пожара.</span>
-              </button>
-            </div>
-          </section>
-
           <div class="section-head docs-head">
             <div><p class="eyebrow">ПОСЛЕДНЯЯ СИНХРОНИЗАЦИЯ: 04:18</p><h2>ДОКУМЕНТЫ СЕТИ</h2></div>
             <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Поиск по архиву" autocomplete="off"></label>
@@ -252,6 +168,116 @@
           </section>
         </div>
       </section>
+      <section id="rnd" class="network-portal" aria-labelledby="rndHeading" hidden>
+        <header class="portal-heading">
+          <p class="eyebrow">ФРИСИТИ / ИНФРАСТРУКТУРА</p>
+          <h1 id="rndHeading" tabindex="-1">РНД</h1>
+          <p>Отдел поддержки и разработки Фрисити</p>
+        </header>
+          <div class="section-head">
+            <div><p class="eyebrow">ИНФРАСТРУКТУРА</p><h2>КАРТА УЗЛОВ</h2></div>
+            <div class="segmented routing-switch" role="group" aria-label="Режим карты">
+              <button type="button" class="active" aria-pressed="true" aria-controls="routing-systems">СИСТЕМЫ</button>
+              <button type="button" aria-pressed="false" aria-controls="routing-structures">СТРУКТУРЫ</button>
+            </div>
+          </div>
+
+          <section class="routing-map" id="routing-systems" aria-label="Системы">
+            <div class="routing-graph">
+              <svg class="routing-lines" aria-hidden="true"></svg>
+              <button type="button" aria-haspopup="dialog" class="routing-node routing-hub" data-structure-slug="life-support" data-condition="ok">
+                <span class="routing-name">Система жизнеобеспечения</span>
+                <span class="routing-status">Рабочее состояние</span>
+                <span class="routing-description">Целостность около 75%</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="water-supply" data-condition="ok">
+                <span class="routing-name">Водоснабжение</span>
+                <span class="routing-status">Восстановлено</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" aria-controls="reactorDialog" class="routing-node" id="reactorNode" data-structure-slug="electric-power" data-condition="critical">
+                <span class="routing-name">Электроэнергия</span>
+                <span class="routing-status">Критический</span>
+                <span class="routing-description">Цепь реактора разомкнута. Требуется синхронизация роторов.</span>
+                <span class="reactor-map-power" id="reactorMapPower">Генераторы · 5 кВт</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="external-comms" data-condition="warn">
+                <span class="routing-name">Связь с внешним миром</span>
+                <span class="routing-status">Работает с перебоями</span>
+                <span class="routing-description">Антенны повреждены. Наземная линия работает с перебоями.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="blast-door" data-condition="ok">
+                <span class="routing-name">Гермодверь в Объект №6</span>
+                <span class="routing-status">Не повреждена</span>
+              </button>
+            </div>
+          </section>
+          <section class="routing-map" id="routing-structures" aria-label="Структуры" hidden>
+            <div class="routing-graph">
+              <svg class="routing-lines" aria-hidden="true"></svg>
+              <button type="button" aria-haspopup="dialog" class="routing-node routing-hub" data-structure-slug="general-condition" data-condition="ok">
+                <span class="routing-name">Общее состояние</span>
+                <span class="routing-status">Приемлемое</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="medical-block" data-condition="ok">
+                <span class="routing-name">Медблок</span>
+                <span class="routing-status">Хорошее состояние</span>
+                <span class="routing-description">Повреждения минимальные.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" aria-controls="plazaDialog" class="routing-node" id="plazaNode" data-structure-slug="plaza" data-condition="warn">
+                <span class="routing-name">Плаза</span>
+                <span class="routing-status">Среднее состояние</span>
+                <span class="routing-description">Взрывы и пожары повредили часть помещений.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="rnd-headquarters" data-condition="ok">
+                <span class="routing-name">Штаб РНД</span>
+                <span class="routing-status">Хорошее состояние</span>
+                <span class="routing-description">Практически не пострадал.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="armory" data-condition="ok">
+                <span class="routing-name">Оружейная</span>
+                <span class="routing-status">Хорошее состояние</span>
+                <span class="routing-description">Повреждений нет.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="checkpoint" data-condition="ok">
+                <span class="routing-name">КПП</span>
+                <span class="routing-status">Хорошее состояние</span>
+                <span class="routing-description">Повреждений нет.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="gendarmerie" data-condition="warn">
+                <span class="routing-name">Жандармерия</span>
+                <span class="routing-status">Среднее состояние</span>
+                <span class="routing-description">Многочисленные повреждения после штурма Ганнибалом.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="free-compartment" data-condition="warn">
+                <span class="routing-name">Свободный отсек</span>
+                <span class="routing-status">Среднее состояние</span>
+                <span class="routing-description">Повреждения от пожара.</span>
+              </button>
+              <button type="button" aria-haspopup="dialog" class="routing-node" data-structure-slug="druzhba" data-condition="warn">
+                <span class="routing-name">«Дружба»</span>
+                <span class="routing-status">Среднее состояние</span>
+                <span class="routing-description">Повреждения от пожара.</span>
+              </button>
+            </div>
+          </section>
+
+      </section>
+      <section id="press" class="network-portal" aria-labelledby="pressHeading" hidden>
+        <header class="portal-heading">
+          <p class="eyebrow">ИНФОРМАЦИОННЫЙ УЗЕЛ / ФРИСИТИ</p>
+          <h1 id="pressHeading" tabindex="-1">Пресса</h1>
+        </header>
+        <div class="press-toolbar">
+          <div class="segmented" role="group" aria-label="Раздел прессы">
+            <button type="button" data-press-kind="article" class="active" aria-pressed="true">Статьи</button>
+            <button type="button" data-press-kind="announcement" aria-pressed="false">Объявления</button>
+          </div>
+          <button type="button" class="portal-button" id="pressCreate" aria-haspopup="dialog" hidden></button>
+        </div>
+        <p id="pressStatus" class="portal-feedback" role="status"></p>
+        <div id="pressFeed" class="press-feed"></div>
+        <button type="button" class="portal-button" id="pressMore" hidden>Показать ещё</button>
+      </section>
     </main>
   </div>
 
@@ -267,9 +293,10 @@
   <dialog id="plazaDialog" class="document-dialog" aria-labelledby="plazaTitle">
     <div class="doc-window plaza-window">
       <header>
-        <div><small>МАРШРУТИЗАЦИЯ / СТРУКТУРЫ</small><h2 id="plazaTitle">ПЛАЗА</h2></div>
+        <div><small>РНД / СТРУКТУРЫ</small><h2 id="plazaTitle">ПЛАЗА</h2></div>
         <form method="dialog"><button type="submit" aria-label="Закрыть окно Плазы">×</button></form>
       </header>
+      <div class="portal-stack rnd-controls"></div>
       <div class="routing-plaza-rooms">
         <button type="button" class="routing-node" data-structure-slug="plaza-bar" data-condition="ok" aria-haspopup="dialog">
           <span class="routing-name">Бар</span>
@@ -300,6 +327,7 @@
         <div><small>ЭЛЕКТРОЭНЕРГИЯ / УПРАВЛЕНИЕ РОТОРАМИ</small><h2 id="reactorTitle">РЕАКТОР ОБЪЕКТА №6</h2></div>
         <form method="dialog"><button type="submit" aria-label="Закрыть панель реактора">×</button></form>
       </header>
+      <div class="portal-stack rnd-controls"></div>
       <div class="reactor-panel">
         <section id="reactorPuzzle" aria-label="Восстановление цепи">
           <p class="reactor-instructions">Замкните цепь от внешнего слоя I к внутреннему III. На каждом слое поверните квадрат к входу слева, а стрелку к выходу справа.</p>
@@ -345,6 +373,36 @@
     </div>
   </dialog>
 
+  <dialog id="rndCardDialog" class="document-dialog" aria-labelledby="rndCardTitle">
+    <div class="doc-window">
+      <header><div><small>РНД / КАРТОЧКА УЗЛА</small><h2 id="rndCardTitle"></h2></div><form method="dialog"><button aria-label="Закрыть">×</button></form></header>
+      <div class="portal-stack rnd-controls"></div>
+    </div>
+  </dialog>
+  <dialog id="pressReadDialog" class="document-dialog" aria-labelledby="pressReadTitle">
+    <div class="doc-window">
+      <header><div><small id="pressReadKind"></small><h2 id="pressReadTitle"></h2></div><form method="dialog"><button aria-label="Закрыть">×</button></form></header>
+      <div class="portal-stack press-reader">
+        <p id="pressReadByline" class="portal-meta"></p>
+        <p id="pressReadReward"></p>
+        <div id="pressReadImage"></div>
+        <p id="pressReadBody" class="press-body"></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="pressComposeDialog" class="document-dialog" aria-labelledby="pressComposeTitle">
+    <div class="doc-window">
+      <header><div><small>ПРЕССА / ПУБЛИКАЦИЯ</small><h2 id="pressComposeTitle"></h2></div><form method="dialog"><button aria-label="Закрыть">×</button></form></header>
+      <form id="pressForm" class="portal-stack portal-form">
+        <label>Заголовок <input name="title" required maxlength="160"></label>
+        <label>Текст <textarea name="body" rows="8" required maxlength="20000"></textarea></label>
+        <label>Изображение <input name="image_ref" type="text" maxlength="2048" placeholder="Ссылка HTTPS или ID файла Google Диска"></label>
+        <label id="pressRewardField">Вознаграждение <input name="reward" maxlength="120" placeholder="Сумма и валюта или описание платы"></label>
+        <div class="portal-actions"><button type="submit" class="portal-button">Опубликовать</button></div>
+        <p class="portal-feedback" id="pressComposeStatus" role="status"></p>
+      </form>
+    </div>
+  </dialog>
   <dialog id="routingAccessDialog" class="access-dialog routing-access" aria-labelledby="routingAccessTitle">
     <form method="dialog">
       <span class="routing-access-icon" aria-hidden="true">!</span>
@@ -521,17 +579,19 @@
     </form>
   </dialog>
 
-  <script src="network/reactor.js?v=system-status-1"></script>
+  <script src="network/reactor.js?v=rnd-1"></script>
+  <script type="module" src="network/tabs.js"></script>
+  <script type="module" src="network/press.js"></script>
   <script type="module" src="network/archive.js"></script>
-  <script type="module" src="network/routing.js"></script>
-  <script type="module" src="network/structures.js?v=system-status-1"></script>
-  <script type="module" src="account/account.js?v=admin-accounts-1"></script>
+  <script type="module" src="network/routing.js?v=rnd-1"></script>
+  <script type="module" src="network/structures.js?v=rnd-1"></script>
+  <script type="module" src="account/account.js?v=portals-1"></script>
   <script type="module" src="shared/character-hack.js"></script>
   <script src="network/network-signal.js"></script>
   <script src="network/mobile-menu.js" defer></script>
   <script type="application/json" id="microreaderCatalog">[]</script>
   <script src="microreader/microreader.js"></script>
   <script src="shared/keyboard.js"></script>
-  <script src="leisure/leisure.js"></script>
+  <script src="leisure/leisure.js?v=portals-1"></script>
 </body>
 </html>

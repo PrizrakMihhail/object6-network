@@ -19,7 +19,7 @@
   max-width: 49rem;
 }
 
-.sidebar.showing-leisure .network-contours {
+.sidebar.showing-network-tab .network-contours {
   display: none;
 }
 
@@ -86,23 +86,23 @@
   background: var(--window-inset);
 }
 
-.sidebar.showing-leisure .nav-item.active:not(:hover) {
+.sidebar.showing-network-tab .nav-item.active:not(:hover) {
   color: #818b82;
   background: transparent;
   border-left-color: transparent;
 }
 
-.sidebar.showing-leisure .nav-item.active:not(:hover) span {
+.sidebar.showing-network-tab .nav-item.active:not(:hover) span {
   color: inherit;
 }
 
-.leisure-link[aria-current] {
+[data-network-tab][aria-current] {
   color: #e3e6e1;
   background: linear-gradient(90deg, #cb8b2224, transparent);
   border-left-color: var(--amber);
 }
 
-.leisure-link[aria-current] span {
+[data-network-tab][aria-current] span {
   color: var(--amber);
 }
 

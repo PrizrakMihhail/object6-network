@@ -88,7 +88,7 @@ html[data-theme="terminal"] {
 
   .user-chip b { color: var(--amber); }
   :is(.nav-item, .node-filter):is(:hover, .active, [aria-current]) { color: #ffd298; }
-  .sidebar.showing-leisure .nav-item.active:not(:hover) { color: var(--muted); }
+  .sidebar.showing-network-tab .nav-item.active:not(:hover) { color: var(--muted); }
   .nav-item em { background: #2e1909; color: #db9c60; }
   .nav-item .alert-count { color: var(--red); }
   .meter, .terminal-status .meter { background: #34200b; }
@@ -228,7 +228,7 @@ html[data-theme="terminal"] {
     color: #ffe3ad;
   }
 
-  .sidebar.showing-leisure .nav-item.active:not(:hover) {
+  .sidebar.showing-network-tab .nav-item.active:not(:hover) {
     border-color: transparent;
     background: transparent;
   }

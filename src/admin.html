@@ -7,9 +7,9 @@
   <title>Администрирование — Сеть Объекта №6</title>
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="shared/theme.css">
-  <link rel="stylesheet" href="admin/admin.css?v=system-status-1">
+  <link rel="stylesheet" href="admin/admin.css?v=portals-1">
   <script src="shared/theme.js"></script>
-  <script src="admin/admin.js?v=system-status-1" type="module"></script>
+  <script src="admin/admin.js?v=portals-1" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -28,7 +28,6 @@
         <button type="button" data-admin-view="characters" aria-controls="adminCharacterFields" aria-pressed="true">Персонажи</button>
         <button type="button" data-admin-view="statuses" aria-controls="adminStatusFields adminAccountFields" aria-pressed="false">Статус</button>
         <button type="button" data-admin-view="registration" aria-controls="adminRegistrationPanel" aria-pressed="false">Регистрация</button>
-        <button type="button" data-admin-view="systems" aria-controls="adminSystemsPanel" aria-pressed="false">Статус систем</button>
       </nav>
       <section class="admin-registration" id="adminRegistrationPanel" aria-labelledby="adminRegistrationTitle" hidden>
         <h2 id="adminRegistrationTitle">Регистрация пользователя</h2>
@@ -40,12 +39,6 @@
           <button class="admin-button" type="submit">Зарегистрировать</button>
           <p class="admin-status" id="adminRegistrationStatus" role="status"></p>
         </form>
-      </section>
-      <section class="admin-editor" id="adminSystemsPanel" aria-labelledby="adminSystemsTitle" hidden>
-        <h2 id="adminSystemsTitle">Статус систем</h2>
-        <p id="adminSystemsStatus" class="admin-status" role="status"></p>
-        <button type="button" class="admin-button" id="adminSystemsRetry" hidden>Повторить загрузку</button>
-        <div id="adminSystemsList"></div>
       </section>
       <div class="admin-grid" id="adminCharacterPanel">
         <section class="admin-directory" aria-labelledby="adminDirectoryTitle">
@@ -100,6 +93,9 @@
                 <label class="admin-checkbox"><input type="checkbox" name="roles" value="HACKER"> HACKER</label>
                 <label class="admin-checkbox"><input type="checkbox" name="roles" value="SCIENTIST"> SCIENTIST</label>
                 <label class="admin-checkbox"><input type="checkbox" name="roles" value="ENGINEER"> ENGINEER</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="PRESS"> PRESS</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="BAR"> BAR</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="CHIEF"> CHIEF</label>
                 <label class="admin-checkbox"><input type="checkbox" name="roles" value="LAB1"> LAB1</label>
                 <label class="admin-checkbox"><input type="checkbox" name="roles" value="LAB2"> LAB2</label>
               </fieldset>

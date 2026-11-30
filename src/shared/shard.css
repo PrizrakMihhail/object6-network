@@ -64,7 +64,7 @@ html[data-theme="shard"] {
     border-left-color: var(--cyan);
     background: #26477c72;
   }
-  .sidebar.showing-leisure .nav-item.active:not(:hover) { color: var(--muted); }
+  .sidebar.showing-network-tab .nav-item.active:not(:hover) { color: var(--muted); }
   .nav-item em { color: var(--muted); background: #232054; }
   .nav-item em.alert-count { color: var(--red); }
   .node-filter, .terminal-status { color: var(--muted); }

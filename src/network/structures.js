@@ -11,17 +11,21 @@ const fetchStructures = select => requestData('object6_structures', {
 });
 
 async function loadStructures() {
+  const current = ++loadVersion;
   let response = await fetchStructures(fields + ',manual_override');
   if (response.status === 400 || response.status === 401 || response.status === 403) {
     response = await fetchStructures(fields);
   }
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-  for (const structure of await response.json()) {
+  const structures = await response.json();
+  if (current !== loadVersion) return;
+  for (const structure of structures) {
     const node = nodes.get(structure.slug);
     if (!node || !['ok', 'warn', 'critical'].includes(structure.condition)) continue;
     node.querySelector('.routing-name').textContent = structure.name;
     if (structure.slug === 'electric-power') {
+      node.dataset.manualOverride = String(structure.manual_override === true);
       node.dispatchEvent(new CustomEvent('reactor-map-status', {
         detail: structure.manual_override === true ? structure : null
       }));
@@ -43,20 +47,24 @@ async function loadStructures() {
   }
 }
 
+let loadVersion = 0;
 if (nodes.size) {
   let loading = false;
-  async function refresh() {
-    if (loading) return;
+  async function refresh(force = false) {
+    if (loading && !force) return;
     loading = true;
+    const current = loadVersion + 1;
     try {
       await loadStructures();
     } catch (error) {
       if (error.message !== 'service_unavailable') console.warn('Supabase routing data unavailable:', error.message);
     } finally {
-      loading = false;
+      if (current === loadVersion) loading = false;
     }
   }
   refresh();
-  window.addEventListener('focus', refresh);
+  document.addEventListener('structures-changed', () => refresh(true));
+  window.addEventListener('network-tab-change', event => { if (event.detail === 'rnd') refresh(); });
+  window.addEventListener('focus', () => refresh());
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 }
