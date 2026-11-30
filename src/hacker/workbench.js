@@ -7,6 +7,7 @@ const gate = byId('sandboxGate');
 const retry = byId('sandboxRetry');
 const login = byId('sandboxLogin');
 const list = byId('programList');
+const bankButtons = [...document.querySelectorAll('[data-program-bank]')];
 const setup = byId('programSetup');
 const start = byId('programStart');
 const stage = byId('programStage');
@@ -20,7 +21,8 @@ const accessErrors = {
   access_denied: 'Для доступа к песочнице нужна роль ADMIN.',
 };
 
-let games;
+let banks;
+let bank = 'classic';
 let selected;
 let cleanup;
 let generation = 0;
@@ -103,32 +105,52 @@ function makeProgramLink(game) {
   return row;
 }
 
+function showBank(name) {
+  bank = name;
+  for (const button of bankButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.programBank === bank));
+  }
+  list.replaceChildren(...banks[bank].map(makeProgramLink));
+  showBrief(banks[bank][0]);
+}
+
 async function openSandbox() {
   retry.hidden = true;
   login.hidden = true;
   byId('sandboxAccess').textContent = 'Проверяю игровую сессию…';
   try {
     await requireAdmin();
-    if (!games) {
-      const [{ patternGames }, { logicGames }, { interceptGame }] = await Promise.all([
+    if (!banks) {
+      const [{ patternGames }, { logicGames }, { interceptGame }, { archiveGames }, { spectralGames }, { magneticGame }] = await Promise.all([
         import('./pattern-games.js'),
         import('./logic-games.js'),
-        import('./intercept-game.js')
+        import('./intercept-game.js'),
+        import('./archive-games.js'),
+        import('./spectral-games.js'),
+        import('./magnetic-game.js')
       ]);
-      games = [patternGames[0], interceptGame, logicGames[0], patternGames[1], logicGames[1]];
-      list.replaceChildren(...games.map(makeProgramLink));
+      banks = {
+        classic: [patternGames[0], interceptGame, logicGames[0], patternGames[1], logicGames[1]],
+        archive: [...archiveGames, ...spectralGames, magneticGame]
+      };
     }
     gate.hidden = true;
     workspace.hidden = false;
     byId('sandboxAccessLabel').textContent = 'Доступ ADMIN';
     byId('sandboxAccessLabel').dataset.access = 'open';
-    showBrief(games[0]);
+    showBank(bank);
   } catch (error) {
     accessFailed(error);
   }
 }
 
 setup.addEventListener('change', showDifficulty);
+for (const button of bankButtons) {
+  button.addEventListener('click', () => {
+    const next = button.dataset.programBank;
+    if (banks && next !== bank) showBank(next);
+  });
+}
 setup.addEventListener('submit', async event => {
   event.preventDefault();
   if (active || start.disabled || !selected) return;

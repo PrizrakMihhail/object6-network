@@ -7,6 +7,7 @@
   <meta name="description" content="Учебные симуляторы терминала Сети Объекта №6">
   <title>Песочница хакера — Сеть Объекта №6</title>
   <link rel="stylesheet" href="hacker/hacker.css">
+  <link rel="stylesheet" href="hacker/archive.css">
   <script src="hacker/workbench.js" type="module"></script>
 </head>
 <body>
@@ -41,6 +42,10 @@
     <div class="hack-workspace" id="sandboxWorkspace" hidden>
       <nav class="hack-programs" aria-labelledby="programListTitle">
         <h2 id="programListTitle">Симуляторы</h2>
+        <div class="hack-program-banks" role="group" aria-label="Набор симуляторов">
+          <button type="button" data-program-bank="classic" aria-pressed="true" aria-controls="programList">Основные</button>
+          <button type="button" data-program-bank="archive" aria-pressed="false" aria-controls="programList">Архив и аномалии</button>
+        </div>
         <ul id="programList"></ul>
       </nav>
       <section class="hack-console" aria-labelledby="programTitle">
