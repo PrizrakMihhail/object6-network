@@ -8,7 +8,7 @@
   <title>Сеть Объекта №6</title>
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="network/routing.css">
-  <link rel="stylesheet" href="network/portals.css?v=press-images-1">
+  <link rel="stylesheet" href="network/portals.css?v=press-edit-1">
   <link rel="stylesheet" href="network/reactor.css">
   <link rel="stylesheet" href="network/sidebar-fixed.css">
   <link rel="stylesheet" href="network/network-signal.css">
@@ -387,6 +387,7 @@
         <p id="pressReadReward"></p>
         <div id="pressReadImage"></div>
         <p id="pressReadBody" class="press-body"></p>
+        <div class="portal-actions"><button type="button" class="portal-button" id="pressEdit" aria-haspopup="dialog" hidden>Редактировать статью</button></div>
       </div>
     </div>
   </dialog>
@@ -404,6 +405,7 @@
             <button type="button" class="portal-button" id="pressRemoveImage">Убрать файл</button>
           </div>
           <label id="pressImageLink">Или указать ссылку <input name="image_ref" type="text" maxlength="2048" placeholder="Ссылка HTTPS или ID файла Google Диска"></label>
+          <label id="pressClearImage" class="press-clear-image" hidden><input name="clear_image" type="checkbox"> Убрать загруженное изображение</label>
         </div>
         <label id="pressRewardField">Вознаграждение <input name="reward" maxlength="120" placeholder="Сумма и валюта или описание платы"></label>
         <div class="portal-actions"><button type="submit" class="portal-button">Опубликовать</button></div>
@@ -589,7 +591,7 @@
 
   <script src="network/reactor.js?v=rnd-1"></script>
   <script type="module" src="network/tabs.js"></script>
-  <script type="module" src="network/press.js?v=press-images-1"></script>
+  <script type="module" src="network/press.js?v=press-edit-1"></script>
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js?v=rnd-1"></script>
   <script type="module" src="network/structures.js?v=rnd-1"></script>

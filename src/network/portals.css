@@ -67,6 +67,9 @@
 .press-image-fields { display: grid; gap: .55rem; }
 .press-image-fields p { margin: 0; }
 .press-image-preview img { display: block; max-width: 100%; max-height: 12rem; margin-bottom: .5rem; object-fit: contain; }
+.portal-form .press-clear-image:not([hidden]) { display: flex; align-items: center; }
+.portal-form .press-clear-image input { width: auto; }
+#pressEdit[hidden] { display: none; }
 #pressReadTitle, #rndCardTitle { overflow-wrap: anywhere; }
 .press-body { white-space: pre-wrap; }
 .portal-stack :is(input, select, textarea):focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }
