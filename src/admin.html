@@ -63,7 +63,9 @@
                   <option value="inactive">Неактивен</option>
                 </select>
               </label>
-              <label>Сложность взлома <input type="number" name="hack_difficulty" min="0" max="6" step="1" required></label>
+              <label>Сложность защиты (10 — невзламываемая)
+                <input type="number" name="hack_difficulty" min="0" max="10" step="1" required>
+              </label>
               <label>Уровень хакера
                 <select name="hacker_level">
                   <option value="0">0 · 1 попытка</option>
