@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="shared/theme.css">
   <link rel="stylesheet" href="admin/admin.css">
   <script src="shared/theme.js"></script>
-  <script src="admin/admin.js?v=accounts-1" type="module"></script>
+  <script src="admin/admin.js?v=accounts-2" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -27,9 +27,10 @@
       <nav class="admin-tabs" aria-label="Разделы администрирования">
         <button type="button" data-admin-view="characters" aria-controls="adminCharacterFields" aria-pressed="true">Персонажи</button>
         <button type="button" data-admin-view="statuses" aria-controls="adminStatusFields adminAccountFields" aria-pressed="false">Статус</button>
+        <button type="button" data-admin-view="registration" aria-controls="adminRegistrationPanel" aria-pressed="false">Регистрация</button>
       </nav>
-      <details class="admin-registration">
-        <summary>Регистрация пользователя</summary>
+      <section class="admin-registration" id="adminRegistrationPanel" aria-labelledby="adminRegistrationTitle" hidden>
+        <h2 id="adminRegistrationTitle">Регистрация пользователя</h2>
         <form class="admin-fields" id="adminRegistration">
           <label>Имя пользователя <input name="username" maxlength="64" autocomplete="username" required></label>
           <label>Имя персонажа <input name="character_name" maxlength="64" required></label>
@@ -38,8 +39,8 @@
           <button class="admin-button" type="submit">Зарегистрировать</button>
           <p class="admin-status" id="adminRegistrationStatus" role="status"></p>
         </form>
-      </details>
-      <div class="admin-grid">
+      </section>
+      <div class="admin-grid" id="adminCharacterPanel">
         <section class="admin-directory" aria-labelledby="adminDirectoryTitle">
           <h2 id="adminDirectoryTitle">Реестр персонажей</h2>
           <label for="adminSearch">Поиск по имени, позывному или фракции</label>
@@ -84,7 +85,18 @@
               <h3>Данные профиля</h3>
               <label>Имя пользователя <input name="username" maxlength="64" autocomplete="off" required></label>
               <label>Код документа <input name="id_number" maxlength="64" autocomplete="off" required></label>
-              <label>Роли через запятую <input name="roles" maxlength="200" autocomplete="off" required></label>
+              <fieldset class="admin-role-options" id="adminRoleOptions">
+                <legend>Роли</legend>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="ADMIN"> ADMIN</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="MEDIC"> MEDIC</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="CITIZEN"> CITIZEN</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="HACKER"> HACKER</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="SCIENTIST"> SCIENTIST</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="ENGINEER"> ENGINEER</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="LAB1"> LAB1</label>
+                <label class="admin-checkbox"><input type="checkbox" name="roles" value="LAB2"> LAB2</label>
+              </fieldset>
+              <p class="admin-identity" id="adminUnknownRoles" hidden></p>
               <button class="admin-button" type="submit">Сохранить данные профиля</button>
               <p class="admin-status" id="adminIdentityStatus" role="status"></p>
             </form>

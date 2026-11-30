@@ -24,6 +24,7 @@ const assignButton = assignment.querySelector('[type="submit"]');
 const registration = byId('adminRegistration');
 const accountFields = byId('adminAccountFields');
 const identityForm = byId('adminIdentityForm');
+const roleInputs = [...byId('adminRoleOptions').querySelectorAll('input')];
 const passwordForm = byId('adminPasswordForm');
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const names = new Intl.Collator('ru', { sensitivity: 'base' });
@@ -38,6 +39,7 @@ const errors = {
   admin_character_inactive: 'Для назначения персонаж должен быть активен.',
   admin_own_character: 'Свой текущий персонаж должен оставаться назначенным и активным.',
   admin_invalid_identity: 'Проверь имя пользователя, код документа и список ролей.',
+  admin_invalid_roles: 'Выбери хотя бы одну роль из списка.',
   admin_invalid_password: 'Пароль должен содержать от 8 символов и занимать не более 72 байт.',
   password_mismatch: 'Новые пароли не совпадают.',
   admin_no_linked_player: 'У этого персонажа нет привязанного аккаунта.',
@@ -178,6 +180,10 @@ function renderAssignment() {
 
 function selectView(next) {
   view = next;
+  const registering = view === 'registration';
+  byId('adminRegistrationPanel').hidden = !registering;
+  byId('adminCharacterPanel').hidden = registering;
+  if (!registering) registration.elements.password.value = '';
   for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.adminView === view));
   characterFields.disabled = characterFields.hidden = view !== 'characters';
   statusFields.disabled = statusFields.hidden = view !== 'statuses';
@@ -192,7 +198,11 @@ function renderAccountFields() {
   if (accountFields.hidden) return;
   identityForm.elements.username.value = selected.username ?? '';
   identityForm.elements.id_number.value = selected.id_number ?? '';
-  identityForm.elements.roles.value = selected.roles || 'CITIZEN';
+  const roles = new Set((selected.roles || 'CITIZEN').split(',').map(role => role.trim().toUpperCase()).filter(Boolean));
+  for (const input of roleInputs) input.checked = roles.delete(input.value);
+  const unknown = byId('adminUnknownRoles');
+  unknown.hidden = !roles.size;
+  unknown.textContent = roles.size ? `Роли вне списка: ${[...roles].join(', ')}. При сохранении они будут сняты.` : '';
   const linked = players.some(player => player.character_uuid === selected.uuid);
   byId('adminPasswordFields').disabled = !linked;
   byId('adminPasswordHint').textContent = linked
@@ -322,8 +332,10 @@ connectAccountForm(registration, 'adminRegistrationStatus', async form => {
 });
 
 connectAccountForm(identityForm, 'adminIdentityStatus', async (form, uuid) => {
+  const roles = form.getAll('roles');
+  if (!roles.length) throw new Error('admin_invalid_roles');
   const updated = await rpc('update_identity', {
-    p_uuid: uuid, p_username: form.get('username'), p_id_number: form.get('id_number'), p_role: form.get('roles')
+    p_uuid: uuid, p_username: form.get('username'), p_id_number: form.get('id_number'), p_role: roles.join(', ')
   });
   characters = characters.map(character => character.uuid === uuid ? updated : character);
   if (selected?.uuid === uuid) showCharacter(updated);
