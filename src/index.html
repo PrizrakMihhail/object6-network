@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="network/routing.css">
   <link rel="stylesheet" href="network/portals.css?v=press-layout-1">
+  <link rel="stylesheet" href="network/press-print.css">
   <link rel="stylesheet" href="network/reactor.css">
   <link rel="stylesheet" href="network/sidebar-fixed.css">
   <link rel="stylesheet" href="network/network-signal.css">
@@ -390,12 +391,30 @@
           <p id="pressReadBody" class="press-body"></p>
         </div>
         <div class="portal-actions">
+          <button type="button" class="portal-button" id="pressPrint" hidden>Печать / PDF</button>
           <button type="button" class="portal-button" id="pressEdit" aria-haspopup="dialog" hidden>Редактировать</button>
           <button type="button" class="portal-button press-danger" id="pressDelete" aria-haspopup="dialog" hidden>Удалить</button>
         </div>
+        <p id="pressPrintStatus" class="portal-feedback" role="status"></p>
       </div>
     </div>
   </dialog>
+  <template id="pressPrintTemplate">
+    <article class="press-print-sheet" lang="ru" aria-label="Глас Фрисити">
+      <header class="press-print-masthead">
+        <p>Глас Фрисити</p>
+        <img data-print-logo alt="" width="90" height="90">
+      </header>
+      <header class="press-print-heading">
+        <h1 data-print-title></h1>
+        <p data-print-byline></p>
+      </header>
+      <div class="press-print-copy" data-print-copy>
+        <figure class="press-print-photo" hidden><img alt="Фотография к статье"></figure>
+      </div>
+      <footer class="press-print-footer"><strong>Глас Фрисити</strong><span data-print-date></span></footer>
+    </article>
+  </template>
   <dialog id="pressDeleteDialog" class="document-dialog" aria-labelledby="pressDeleteTitle" aria-describedby="pressDeleteMessage">
     <div class="doc-window press-delete-window">
       <header><div><small>ПРЕССА</small><h2 id="pressDeleteTitle">Удаление публикации</h2></div><form method="dialog"><button aria-label="Закрыть">×</button></form></header>
@@ -609,7 +628,7 @@
 
   <script src="network/reactor.js?v=rnd-1"></script>
   <script type="module" src="network/tabs.js"></script>
-  <script type="module" src="network/press.js?v=press-layout-1"></script>
+  <script type="module" src="network/press.js?v=press-print-1"></script>
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js?v=rnd-1"></script>
   <script type="module" src="network/structures.js?v=rnd-1"></script>

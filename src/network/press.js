@@ -1,6 +1,7 @@
 import { requestData } from '../shared/supabase-api.js';
 import { getNetworkSession } from '../shared/network-session.js';
 import { portalElement, portalRoles, portalRpc } from './portal-access.js?v=press-images-1';
+import { makePressPrintSheet, printPressSheet } from './press-print.js';
 
 const byId = id => document.getElementById(id);
 const page = byId('press');
@@ -9,6 +10,8 @@ const status = byId('pressStatus');
 const more = byId('pressMore');
 const create = byId('pressCreate');
 const edit = byId('pressEdit');
+const print = byId('pressPrint');
+const printStatus = byId('pressPrintStatus');
 const deletePost = byId('pressDelete');
 const compose = byId('pressComposeDialog');
 const reader = byId('pressReadDialog');
@@ -165,10 +168,30 @@ async function loadThumbnail(slot, post) {
   }
 }
 
+print.addEventListener('click', async () => {
+  const post = viewedPost;
+  if (print.disabled || post?.kind !== 'article' || !reader.open) return;
+  const request = readerRequest;
+  print.disabled = true;
+  printStatus.textContent = 'Подготовка к печати…';
+  try {
+    const photoSource = post.image_mime ? uploadedImage(post) : Promise.resolve(imageUrl(post.image_ref)?.href);
+    const sheet = await makePressPrintSheet(post, photoSource);
+    if (request === readerRequest && reader.open) printPressSheet(sheet, post.title);
+    if (request === readerRequest) printStatus.textContent = '';
+  } catch {
+    if (request === readerRequest) printStatus.textContent = 'Не удалось подготовить статью к печати.';
+  } finally {
+    print.disabled = false;
+  }
+});
+
 async function readPost(post) {
   const request = ++readerRequest;
   viewedPost = post;
   syncPermission();
+  print.hidden = post.kind !== 'article';
+  printStatus.textContent = '';
   reader.dataset.kind = post.kind;
   byId('pressReadTitle').textContent = post.title;
   byId('pressReadKind').textContent = kindLabel[post.kind];

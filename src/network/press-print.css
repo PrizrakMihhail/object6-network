@@ -1,0 +1,85 @@
+.press-print-sheet { display: none; }
+
+@page press-newspaper {
+  size: A4 portrait;
+  margin: 15mm 16mm 16mm;
+}
+
+@media print {
+  html:has(body.printing-press), body.printing-press {
+    margin: 0;
+    min-height: 0;
+    background: white;
+  }
+  body.printing-press > :not(.press-print-sheet) { display: none !important; }
+  .printing-press .press-print-sheet {
+    display: block;
+    page: press-newspaper;
+    color: #080808;
+    background: white;
+    letter-spacing: normal;
+    font: 11pt/1.49 Georgia, "Times New Roman", serif;
+    overflow-wrap: anywhere;
+  }
+  .press-print-masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5mm;
+    padding: 2mm 0;
+    border-block: 1.65pt solid currentColor;
+    break-after: avoid;
+  }
+  .press-print-masthead p {
+    margin: 0;
+    font: 900 39pt/.95 Arial, sans-serif;
+    letter-spacing: -.055em;
+    text-transform: uppercase;
+  }
+  .press-print-masthead img { width: 23mm; height: 23mm; object-fit: contain; }
+  .press-print-heading {
+    padding: 5mm 0 3mm;
+    margin-bottom: 4mm;
+    border-bottom: 1pt solid currentColor;
+    text-align: center;
+    break-after: avoid;
+  }
+  .press-print-heading h1 {
+    margin: 0 0 1.8mm;
+    font: 800 24pt/1.08 Arial, sans-serif;
+    letter-spacing: -.02em;
+    text-transform: none;
+  }
+  .press-print-heading p { margin: 0; font: 9pt/1.3 Arial, sans-serif; }
+  .press-print-copy { display: flow-root; }
+  .press-print-copy p {
+    margin: 0 0 3mm;
+    white-space: pre-line;
+    orphans: 3;
+    widows: 3;
+  }
+  .press-print-copy .press-print-lead { font-weight: 700; }
+  .press-print-photo {
+    float: right;
+    width: min(41%, var(--photo-width, 75mm));
+    margin: 0 0 3mm 5mm;
+    break-inside: avoid;
+  }
+  .press-print-photo img { display: block; width: 100%; height: auto; filter: grayscale(1); }
+  .press-print-footer {
+    display: grid;
+    margin-top: 5mm;
+    border: 1pt solid currentColor;
+    text-align: center;
+    font: 9.5pt/1.2 Arial, sans-serif;
+    break-inside: avoid;
+  }
+  .press-print-footer > * { padding: 2mm 3mm; }
+  .press-print-footer strong {
+    color: white;
+    background: black;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    print-color-adjust: exact;
+  }
+}
