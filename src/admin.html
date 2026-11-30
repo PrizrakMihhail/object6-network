@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="shared/theme.css">
   <link rel="stylesheet" href="admin/admin.css">
   <script src="shared/theme.js"></script>
-  <script src="admin/admin.js" type="module"></script>
+  <script src="admin/admin.js?v=accounts-1" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -26,8 +26,19 @@
     <div id="adminWorkspace" hidden>
       <nav class="admin-tabs" aria-label="Разделы администрирования">
         <button type="button" data-admin-view="characters" aria-controls="adminCharacterFields" aria-pressed="true">Персонажи</button>
-        <button type="button" data-admin-view="statuses" aria-controls="adminStatusFields" aria-pressed="false">Статусы</button>
+        <button type="button" data-admin-view="statuses" aria-controls="adminStatusFields adminAccountFields" aria-pressed="false">Статус</button>
       </nav>
+      <details class="admin-registration">
+        <summary>Регистрация пользователя</summary>
+        <form class="admin-fields" id="adminRegistration">
+          <label>Имя пользователя <input name="username" maxlength="64" autocomplete="username" required></label>
+          <label>Имя персонажа <input name="character_name" maxlength="64" required></label>
+          <label>Код документа <input name="id_number" maxlength="64" required></label>
+          <label>Первоначальный пароль <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+          <button class="admin-button" type="submit">Зарегистрировать</button>
+          <p class="admin-status" id="adminRegistrationStatus" role="status"></p>
+        </form>
+      </details>
       <div class="admin-grid">
         <section class="admin-directory" aria-labelledby="adminDirectoryTitle">
           <h2 id="adminDirectoryTitle">Реестр персонажей</h2>
@@ -68,6 +79,26 @@
             <button class="admin-button admin-save" type="submit">Сохранить</button>
             <p class="admin-status" id="adminSaveStatus" role="status"></p>
           </form>
+          <div id="adminAccountFields" hidden>
+            <form id="adminIdentityForm" class="admin-assignment admin-fields">
+              <h3>Данные профиля</h3>
+              <label>Имя пользователя <input name="username" maxlength="64" autocomplete="off" required></label>
+              <label>Код документа <input name="id_number" maxlength="64" autocomplete="off" required></label>
+              <label>Роли через запятую <input name="roles" maxlength="200" autocomplete="off" required></label>
+              <button class="admin-button" type="submit">Сохранить данные профиля</button>
+              <p class="admin-status" id="adminIdentityStatus" role="status"></p>
+            </form>
+            <form id="adminPasswordForm" class="admin-assignment admin-fields">
+              <h3>Пароль аккаунта</h3>
+              <p class="admin-identity" id="adminPasswordHint"></p>
+              <fieldset class="admin-fields" id="adminPasswordFields">
+                <label>Новый пароль <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+                <label>Повтори новый пароль <input name="confirmation" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+                <button class="admin-button" type="submit">Заменить пароль</button>
+              </fieldset>
+              <p class="admin-status" id="adminPasswordStatus" role="status"></p>
+            </form>
+          </div>
           <form id="adminAssignment" class="admin-assignment" hidden>
             <label for="adminPlayer">Игрок из Player Portal</label>
             <select id="adminPlayer" name="player"></select>

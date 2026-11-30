@@ -368,25 +368,6 @@
       </label>
       <div class="network-actions">
         <button type="submit" class="network-primary">Войти</button>
-        <button type="button" id="showRegistration">Регистрация</button>
-      </div>
-    </form>
-    <form id="registrationForm" class="network-form" method="dialog" hidden>
-      <label>Имя пользователя
-        <input name="username" type="text" autocomplete="username" maxlength="64" required>
-      </label>
-      <label>Имя персонажа
-        <input name="character_name" type="text" maxlength="64" required>
-      </label>
-      <label>Код документа
-        <input name="id_number" type="text" autocomplete="off" maxlength="64" required>
-      </label>
-      <label>Пароль <span class="network-muted">От 8 символов</span>
-        <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-      </label>
-      <div class="network-actions">
-        <button type="submit" class="network-primary">Зарегистрировать</button>
-        <button type="button" id="showLogin">Ко входу</button>
       </div>
     </form>
     <section id="accountProfile" hidden>
@@ -544,7 +525,7 @@
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js"></script>
   <script type="module" src="network/structures.js"></script>
-  <script type="module" src="account/account.js"></script>
+  <script type="module" src="account/account.js?v=admin-accounts-1"></script>
   <script type="module" src="shared/character-hack.js"></script>
   <script src="network/network-signal.js"></script>
   <script src="network/mobile-menu.js" defer></script>

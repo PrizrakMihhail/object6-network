@@ -87,6 +87,10 @@
 .admin-main .admin-checkbox input { width: 1.25rem; min-height: 1.25rem; margin: 0; }
 .admin-save { margin-top: 1rem; }
 .admin-assignment { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.admin-registration { margin: 0 0 1rem; padding: .8rem; border: 1px solid var(--line2); }
+.admin-registration summary { cursor: pointer; color: var(--amber); }
+.admin-registration form { margin-top: .85rem; max-width: 34rem; }
+#adminAccountFields h3, #adminPasswordHint { margin: 0; }
 .admin-assignment select { margin-top: .4rem; }
 .admin-status { line-height: 1.5; }
 .admin-status:empty { display: none; }

@@ -5,7 +5,6 @@ const byId = id => document.getElementById(id);
 const accountDialog = byId('accessDialog');
 const inboxDialog = byId('inboxDialog');
 const loginForm = byId('loginForm');
-const registrationForm = byId('registrationForm');
 const composeForm = byId('composeForm');
 const accountProfile = byId('accountProfile');
 const accountStatus = byId('accountStatus');
@@ -22,12 +21,7 @@ const encoder = new TextEncoder();
 const errors = {
   invalid_credentials: 'Неверное имя пользователя или пароль.',
   login_throttled: 'Слишком много попыток входа. Попробуйте через минуту.',
-  invalid_registration: 'Проверьте имя, код документа и пароль.',
   invalid_secret_length: 'Пароль может занимать до 72 байт.',
-  identity_taken: 'Это имя пользователя или код документа уже заняты.',
-  document_registered: 'Не удалось зарегистрироваться. Пользователь с таким ID уже существует и имеет пароль.',
-  document_ambiguous: 'С этим кодом документа найдено несколько профилей. Обратитесь к администратору.',
-  activation_requires_admin: 'Для этого профиля пароль задаёт администратор.',
   character_unassigned: 'Мастера ещё не подтвердили персонажа для этого аккаунта.',
   character_inactive: 'Этот персонаж сейчас недоступен для входа.',
   session_expired: 'Сессия истекла. Войдите снова.',
@@ -217,11 +211,10 @@ function verifySession() {
 function showAccount(mode, message = '') {
   const views = {
     login: ['Вход в сеть', loginForm, loginForm.elements.namedItem('username')],
-    registration: ['Регистрация пользователя', registrationForm, registrationForm.elements.namedItem('username')],
     profile: ['Аккаунт', accountProfile, logoutButton]
   };
   const [title, section, focus] = views[mode];
-  for (const view of [loginForm, registrationForm, accountProfile]) view.hidden = view !== section;
+  for (const view of [loginForm, accountProfile]) view.hidden = view !== section;
   byId('accountTitle').textContent = title;
   setStatus(accountStatus, message);
   if (!accountDialog.open) accountDialog.showModal();
@@ -281,26 +274,6 @@ onSubmit(loginForm, accountStatus, async data => {
   accountDialog.close();
   if (target) openMail();
   else showNotice('Вы вошли в сеть.');
-});
-
-onSubmit(registrationForm, accountStatus, async data => {
-  const username = data.get('username').trim();
-  const name = data.get('character_name').trim();
-  const idNumber = data.get('id_number').trim();
-  const password = data.get('password');
-  if (!username || !name || !idNumber) throw new Error('invalid_registration');
-  if (encoder.encode(password).length > 72) {
-    throw new Error('invalid_secret_length');
-  }
-  await rpc('character_register', {
-    p_username: username, p_name: name, p_id_number: idNumber, p_password: password
-  });
-  registrationForm.reset();
-  loginForm.elements.namedItem('username').value = username;
-  if (accountDialog.open) {
-    showAccount('login', 'Пользователь зарегистрирован. Войдите с новым паролем.');
-    loginForm.elements.namedItem('password').focus();
-  } else showNotice('Пользователь зарегистрирован.');
 });
 
 logoutButton.addEventListener('click', async () => {
@@ -509,8 +482,6 @@ deleteButton.addEventListener('click', async () => {
 byId('accessButton').addEventListener('click', () => openNetwork('account'));
 byId('mailButton').addEventListener('click', () => openNetwork('mail'));
 for (const tab of mailTabs) tab.addEventListener('click', () => selectMailView(tab.dataset.mailView));
-byId('showRegistration').addEventListener('click', () => showAccount('registration'));
-byId('showLogin').addEventListener('click', () => showAccount('login'));
 byId('backToInbox').addEventListener('click', () => {
   messageDetail.hidden = true;
   inboxList.hidden = false;
@@ -523,7 +494,6 @@ document.querySelectorAll('[data-close-network]').forEach(button => {
 accountDialog.addEventListener('close', () => {
   loginTarget = null;
   loginForm.elements.namedItem('password').value = '';
-  registrationForm.elements.namedItem('password').value = '';
 });
 inboxDialog.addEventListener('close', clearInbox);
 verifySession().catch(() => { /* Opening an account action retries a temporary connection failure. */ });

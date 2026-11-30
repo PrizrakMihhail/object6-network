@@ -1,4 +1,5 @@
 import { requestData } from '../shared/supabase-api.js';
+import { getNetworkSession, saveNetworkSession } from '../shared/network-session.js';
 
 const byId = id => document.getElementById(id);
 const workspace = byId('adminWorkspace');
@@ -20,6 +21,10 @@ const assignmentStatus = byId('adminAssignmentStatus');
 const tabs = document.querySelectorAll('[data-admin-view]');
 const saveButton = editor.querySelector('[type="submit"]');
 const assignButton = assignment.querySelector('[type="submit"]');
+const registration = byId('adminRegistration');
+const accountFields = byId('adminAccountFields');
+const identityForm = byId('adminIdentityForm');
+const passwordForm = byId('adminPasswordForm');
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const names = new Intl.Collator('ru', { sensitivity: 'base' });
 const errors = {
@@ -32,6 +37,14 @@ const errors = {
   admin_character_assigned: 'Персонаж уже назначен другому игроку.',
   admin_character_inactive: 'Для назначения персонаж должен быть активен.',
   admin_own_character: 'Свой текущий персонаж должен оставаться назначенным и активным.',
+  admin_invalid_identity: 'Проверь имя пользователя, код документа и список ролей.',
+  admin_invalid_password: 'Пароль должен содержать от 8 символов и занимать не более 72 байт.',
+  password_mismatch: 'Новые пароли не совпадают.',
+  admin_no_linked_player: 'У этого персонажа нет привязанного аккаунта.',
+  invalid_registration: 'Проверь данные для регистрации и длину пароля.',
+  document_ambiguous: 'Этот код документа соответствует нескольким персонажам.',
+  document_registered: 'У персонажа уже есть аккаунт. Выбери его во вкладке «Статус».',
+  identity_taken: 'Имя пользователя или код документа уже заняты.',
   character_inactive: 'Текущий персонаж неактивен. Обратитесь к мастеру.',
   service_unavailable: 'Сервис администрирования пока недоступен.'
 };
@@ -125,6 +138,7 @@ function showCharacter(character) {
   setStatus(saveStatus);
   editor.hidden = false;
   renderAssignment();
+  renderAccountFields();
 }
 
 function playerLabel(player) {
@@ -169,13 +183,29 @@ function selectView(next) {
   statusFields.disabled = statusFields.hidden = view !== 'statuses';
   setStatus(saveStatus);
   renderAssignment();
+  renderAccountFields();
+}
+
+function renderAccountFields() {
+  accountFields.hidden = view !== 'statuses' || !selected;
+  passwordForm.reset();
+  if (accountFields.hidden) return;
+  identityForm.elements.username.value = selected.username ?? '';
+  identityForm.elements.id_number.value = selected.id_number ?? '';
+  identityForm.elements.roles.value = selected.roles || 'CITIZEN';
+  const linked = players.some(player => player.character_uuid === selected.uuid);
+  byId('adminPasswordFields').disabled = !linked;
+  byId('adminPasswordHint').textContent = linked
+    ? 'После замены пароля активные сеансы этого аккаунта завершатся.'
+    : 'У персонажа пока нет аккаунта. Создай его через регистрацию или назначь игрока.';
+  for (const id of ['adminIdentityStatus', 'adminPasswordStatus']) setStatus(byId(id));
 }
 
 async function loadCharacters() {
   retry.hidden = true;
   setStatus(pageStatus, 'Проверка допуска…');
   try {
-    try { token = sessionStorage.getItem('object6-session'); } catch { token = null; }
+    token = getNetworkSession();
     if (!token) throw new Error('session_expired');
     [characters, players] = await Promise.all([rpc('characters'), rpc('players')]);
     renderDirectory();
@@ -236,6 +266,7 @@ assignment.addEventListener('submit', async event => {
     await rpc('assign_player', { p_character_uuid: uuid, p_player_uuid: playerSelect.value || null });
     players = await rpc('players');
     renderAssignment();
+    renderAccountFields();
     if (selected?.uuid === uuid) setStatus(assignmentStatus, 'Назначение сохранено.');
   } catch (error) {
     if (lostAccess(error)) {
@@ -248,6 +279,71 @@ assignment.addEventListener('submit', async event => {
     assigning = false;
     describeAssignment();
   }
+});
+
+function connectAccountForm(form, statusId, action) {
+  const button = form.querySelector('button[type="submit"]');
+  const feedback = byId(statusId);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const uuid = selected?.uuid;
+    button.disabled = true;
+    setStatus(feedback, 'Сохранение…');
+    try {
+      const message = await action(new FormData(form), uuid);
+      if (form === registration || selected?.uuid === uuid) setStatus(feedback, message);
+    } catch (error) {
+      if (lostAccess(error)) {
+        workspace.hidden = true;
+        setStatus(pageStatus, statusError(error), true);
+      } else if (form === registration || selected?.uuid === uuid) {
+        setStatus(feedback, statusError(error), true);
+      }
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+connectAccountForm(registration, 'adminRegistrationStatus', async form => {
+  await rpc('register', {
+    p_username: form.get('username'), p_name: form.get('character_name'),
+    p_id_number: form.get('id_number'), p_password: form.get('password')
+  });
+  registration.reset();
+  const [updatedCharacters, updatedPlayers] = await Promise.all([rpc('characters'), rpc('players')]);
+  characters = updatedCharacters;
+  players = updatedPlayers;
+  renderDirectory();
+  const current = selected && characters.find(character => character.uuid === selected.uuid);
+  if (current) showCharacter(current);
+  return 'Пользователь зарегистрирован.';
+});
+
+connectAccountForm(identityForm, 'adminIdentityStatus', async (form, uuid) => {
+  const updated = await rpc('update_identity', {
+    p_uuid: uuid, p_username: form.get('username'), p_id_number: form.get('id_number'), p_role: form.get('roles')
+  });
+  characters = characters.map(character => character.uuid === uuid ? updated : character);
+  if (selected?.uuid === uuid) showCharacter(updated);
+  renderDirectory();
+  return 'Данные профиля сохранены.';
+});
+
+connectAccountForm(passwordForm, 'adminPasswordStatus', async (form, uuid) => {
+  const password = form.get('password');
+  if (password !== form.get('confirmation')) throw new Error('password_mismatch');
+  if (new TextEncoder().encode(password).length > 72) throw new Error('admin_invalid_password');
+  const ownAccount = await rpc('reset_password', { p_uuid: uuid, p_password: password });
+  if (selected?.uuid === uuid) passwordForm.reset();
+  if (ownAccount) {
+    saveNetworkSession(null);
+    token = null;
+    workspace.hidden = true;
+    setStatus(pageStatus, 'Пароль заменён. Вернись в Сеть и войди с новым паролем.');
+  }
+  return 'Пароль заменён. Активные сеансы завершены.';
 });
 
 for (const tab of tabs) tab.addEventListener('click', () => selectView(tab.dataset.adminView));
