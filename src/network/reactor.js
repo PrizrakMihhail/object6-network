@@ -28,6 +28,7 @@
   let turns = [];
   let timer;
   let view;
+  let mapOverride;
 
   function validDeadline(value) {
     const timestamp = Number(value);
@@ -72,12 +73,12 @@
     const remaining = stableUntil - Date.now();
     const stable = remaining > 0;
     emergency.hidden = stable;
-    const condition = stable ? 'ok' : 'critical';
-    if (node.dataset.condition !== condition) {
-      node.dataset.condition = condition;
-      nodeStatus.textContent = stable ? 'Стабильный' : 'Критический';
-      nodeDescription.textContent = stable ? 'Цепь замкнута. Реактор подаёт энергию в сеть.' : criticalDescription;
-    }
+    const condition = mapOverride?.condition ?? (stable ? 'ok' : 'critical');
+    if (node.dataset.condition !== condition) node.dataset.condition = condition;
+    nodeStatus.textContent = mapOverride?.status ?? (stable ? 'Стабильный' : 'Критический');
+    nodeDescription.textContent = mapOverride?.description ?? (stable ? 'Цепь замкнута. Реактор подаёт энергию в сеть.' : criticalDescription);
+    nodeDescription.hidden = !nodeDescription.textContent;
+    mapPower.hidden = Boolean(mapOverride);
     if (!stable) {
       stableUntil = 0;
       if (dialog.open && (view === 'stable' || view === 'complete')) {
@@ -147,6 +148,10 @@
     refresh();
   }));
 
+  node.addEventListener('reactor-map-status', event => {
+    mapOverride = event.detail;
+    refresh();
+  });
   node.addEventListener('click', () => {
     if (dialog.open) return;
     if (stableUntil > Date.now()) showView('stable');

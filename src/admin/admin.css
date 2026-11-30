@@ -100,6 +100,11 @@
 }
 .admin-role-options legend { padding: 0 .3rem; }
 #adminUnknownRoles { margin: 0; }
+.admin-system-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem; }
+.admin-system-form { padding: .75rem; border: 1px solid var(--line); }
+.admin-system-form h4 { margin: 0; color: var(--amber); }
+.admin-system-form textarea { width: 100%; padding: .45rem; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line2); resize: vertical; }
+.admin-system-form .admin-status { margin: 0; }
 #adminAccountFields h3, #adminPasswordHint { margin: 0; }
 .admin-assignment select { margin-top: .4rem; }
 .admin-status { line-height: 1.5; }

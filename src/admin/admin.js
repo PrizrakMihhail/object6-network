@@ -1,5 +1,6 @@
 import { requestData } from '../shared/supabase-api.js';
 import { getNetworkSession, saveNetworkSession } from '../shared/network-session.js';
+import { connectSystemStatuses } from './system-statuses.js';
 
 const byId = id => document.getElementById(id);
 const workspace = byId('adminWorkspace');
@@ -47,6 +48,8 @@ const errors = {
   document_ambiguous: 'Этот код документа соответствует нескольким персонажам.',
   document_registered: 'У персонажа уже есть аккаунт. Выбери его во вкладке «Статус».',
   identity_taken: 'Имя пользователя или код документа уже заняты.',
+  admin_invalid_system_status: 'Проверь состояние, текст статуса и описание узла.',
+  admin_system_not_found: 'Узел больше недоступен.',
   character_inactive: 'Текущий персонаж неактивен. Обратитесь к мастеру.',
   service_unavailable: 'Сервис администрирования пока недоступен.'
 };
@@ -182,7 +185,9 @@ function selectView(next) {
   view = next;
   const registering = view === 'registration';
   byId('adminRegistrationPanel').hidden = !registering;
-  byId('adminCharacterPanel').hidden = registering;
+  const systems = view === 'systems';
+  byId('adminSystemsPanel').hidden = !systems;
+  byId('adminCharacterPanel').hidden = registering || systems;
   if (!registering) registration.elements.password.value = '';
   for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.adminView === view));
   characterFields.disabled = characterFields.hidden = view !== 'characters';
@@ -190,6 +195,7 @@ function selectView(next) {
   setStatus(saveStatus);
   renderAssignment();
   renderAccountFields();
+  if (systems) loadSystemStatuses();
 }
 
 function renderAccountFields() {
@@ -357,6 +363,13 @@ connectAccountForm(passwordForm, 'adminPasswordStatus', async (form, uuid) => {
   }
   return 'Пароль заменён. Активные сеансы завершены.';
 });
+
+const loadSystemStatuses = connectSystemStatuses({ rpc, setStatus, onError(error, node) {
+  if (lostAccess(error)) {
+    workspace.hidden = true;
+    setStatus(pageStatus, statusError(error), true);
+  } else setStatus(node, statusError(error), true);
+} });
 
 for (const tab of tabs) tab.addEventListener('click', () => selectView(tab.dataset.adminView));
 search.addEventListener('input', renderDirectory);

@@ -118,7 +118,7 @@
                 <span class="routing-name">Водоснабжение</span>
                 <span class="routing-status">Восстановлено</span>
               </button>
-              <button type="button" aria-haspopup="dialog" aria-controls="reactorDialog" class="routing-node" id="reactorNode" data-condition="critical">
+              <button type="button" aria-haspopup="dialog" aria-controls="reactorDialog" class="routing-node" id="reactorNode" data-structure-slug="electric-power" data-condition="critical">
                 <span class="routing-name">Электроэнергия</span>
                 <span class="routing-status">Критический</span>
                 <span class="routing-description">Цепь реактора разомкнута. Требуется синхронизация роторов.</span>
@@ -271,21 +271,21 @@
         <form method="dialog"><button type="submit" aria-label="Закрыть окно Плазы">×</button></form>
       </header>
       <div class="routing-plaza-rooms">
-        <button type="button" class="routing-node" data-condition="ok" aria-haspopup="dialog">
+        <button type="button" class="routing-node" data-structure-slug="plaza-bar" data-condition="ok" aria-haspopup="dialog">
           <span class="routing-name">Бар</span>
           <span class="routing-status">Почти не пострадал</span>
         </button>
-        <button type="button" class="routing-node" data-condition="warn" aria-haspopup="dialog">
+        <button type="button" class="routing-node" data-structure-slug="plaza-casino" data-condition="warn" aria-haspopup="dialog">
           <span class="routing-name">Казино</span>
           <span class="routing-status">Интерьер повреждён</span>
           <span class="routing-description">Стены целы. Интерьер пострадал от взрыва и пожара.</span>
         </button>
-        <button type="button" class="routing-node" data-condition="critical" aria-haspopup="dialog">
+        <button type="button" class="routing-node" data-structure-slug="plaza-baron" data-condition="critical" aria-haspopup="dialog">
           <span class="routing-name">Покои Барона</span>
           <span class="routing-status">Интерьер повреждён критически</span>
           <span class="routing-description">Стены целы. Интерьер критически пострадал от взрыва и пожара.</span>
         </button>
-        <button type="button" class="routing-node" data-condition="warn" aria-haspopup="dialog">
+        <button type="button" class="routing-node" data-structure-slug="plaza-fourth" data-condition="warn" aria-haspopup="dialog">
           <span class="routing-name">База Четвёртой Передачи</span>
           <span class="routing-status">Интерьер повреждён</span>
           <span class="routing-description">Стены целы. Интерьер пострадал от взрыва, пожар не начался.</span>
@@ -521,10 +521,10 @@
     </form>
   </dialog>
 
-  <script src="network/reactor.js"></script>
+  <script src="network/reactor.js?v=system-status-1"></script>
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js"></script>
-  <script type="module" src="network/structures.js"></script>
+  <script type="module" src="network/structures.js?v=system-status-1"></script>
   <script type="module" src="account/account.js?v=admin-accounts-1"></script>
   <script type="module" src="shared/character-hack.js"></script>
   <script src="network/network-signal.js"></script>
