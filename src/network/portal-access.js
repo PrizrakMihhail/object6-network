@@ -1,12 +1,12 @@
 import { getNetworkSession } from '../shared/network-session.js';
 import { requestData } from '../shared/supabase-api.js';
 
-export async function portalRpc(name, params, token = getNetworkSession()) {
+export async function portalRpc(name, params, token = getNetworkSession(), timeout = 10000) {
   const response = await requestData(`rpc/object6_${name}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...params, p_token: token }),
-    timeout: 10000
+    timeout
   });
   if (response.status === 204) return;
   const result = await response.json();

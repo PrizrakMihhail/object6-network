@@ -25,6 +25,13 @@ const registration = byId('adminRegistration');
 const accountFields = byId('adminAccountFields');
 const identityForm = byId('adminIdentityForm');
 const roleInputs = [...byId('adminRoleOptions').querySelectorAll('input')];
+const registrationRoles = byId('adminRegistrationRoles');
+for (const input of roleInputs) {
+  const label = input.closest('label').cloneNode(true);
+  const option = label.querySelector('input');
+  option.defaultChecked = option.checked = option.value === 'CITIZEN';
+  registrationRoles.append(label);
+}
 const passwordForm = byId('adminPasswordForm');
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const names = new Intl.Collator('ru', { sensitivity: 'base' });
@@ -319,9 +326,11 @@ function connectAccountForm(form, statusId, action) {
 }
 
 connectAccountForm(registration, 'adminRegistrationStatus', async form => {
+  const roles = form.getAll('roles');
+  if (!roles.length) throw new Error('admin_invalid_roles');
   await rpc('register', {
     p_username: form.get('username'), p_name: form.get('character_name'),
-    p_id_number: form.get('id_number'), p_password: form.get('password')
+    p_id_number: form.get('id_number'), p_password: form.get('password'), p_roles: roles
   });
   registration.reset();
   const [updatedCharacters, updatedPlayers] = await Promise.all([rpc('characters'), rpc('players')]);

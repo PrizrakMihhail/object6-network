@@ -1,6 +1,6 @@
 import { requestData } from '../shared/supabase-api.js';
 import { getNetworkSession } from '../shared/network-session.js';
-import { portalElement, portalRoles, portalRpc } from './portal-access.js';
+import { portalElement, portalRoles, portalRpc } from './portal-access.js?v=press-images-1';
 
 const byId = id => document.getElementById(id);
 const page = byId('press');
@@ -13,6 +13,12 @@ const reader = byId('pressReadDialog');
 const form = byId('pressForm');
 const feedback = byId('pressComposeStatus');
 const submit = form.querySelector('[type="submit"]');
+const fileInput = form.elements.namedItem('image_file');
+const imageLink = byId('pressImageLink');
+const preview = byId('pressImagePreview');
+const previewImage = preview.querySelector('img');
+const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const maxImageBytes = 2 * 1024 * 1024;
 const createLabel = { article: 'Новая статья', announcement: 'Новое объявление' };
 const kindLabel = { article: 'Статья', announcement: 'Объявление' };
 const allowed = { article: ['PRESS'], announcement: ['PRESS', 'BAR', 'CHIEF'] };
@@ -24,6 +30,8 @@ let permissionRequest = 0;
 let loadRequest = 0;
 let offset = 0;
 let composing;
+let previewUrl;
+let readerRequest = 0;
 
 function syncPermission() {
   create.textContent = createLabel[kind];
@@ -57,7 +65,51 @@ function imageUrl(ref) {
   return null;
 }
 
-function readPost(post) {
+function syncPreview() {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = undefined;
+  previewImage.removeAttribute('src');
+  previewImage.hidden = true;
+  preview.hidden = true;
+
+  const file = fileInput.files[0];
+  imageLink.hidden = imageLink.querySelector('input').disabled = Boolean(file);
+  fileInput.setCustomValidity('');
+  if (!file) return;
+  preview.hidden = false;
+  if (!imageTypes.has(file.type) || !file.size || file.size > maxImageBytes) {
+    fileInput.setCustomValidity('Выберите изображение JPEG, PNG или WebP до 2 МБ.');
+    fileInput.reportValidity();
+    return;
+  }
+
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+  previewImage.hidden = false;
+}
+
+function encodeImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(reader.result.split(',')[1]));
+    reader.addEventListener('error', reject);
+    reader.readAsDataURL(file);
+  });
+}
+
+function showImage(illustration, post, src) {
+  const image = portalElement('img');
+  image.alt = `Иллюстрация к публикации «${post.title}»`;
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('error', () => {
+    image.replaceWith(portalElement('p', 'Изображение недоступно.', 'portal-meta'));
+  }, { once: true });
+  illustration.replaceChildren(image);
+  image.src = src;
+}
+
+async function readPost(post) {
+  const request = ++readerRequest;
   byId('pressReadTitle').textContent = post.title;
   byId('pressReadKind').textContent = kindLabel[post.kind];
   byId('pressReadByline').textContent = byline(post);
@@ -68,17 +120,22 @@ function readPost(post) {
   const illustration = byId('pressReadImage');
   illustration.replaceChildren();
   const url = imageUrl(post.image_ref);
-  if (url) {
-    const image = portalElement('img');
-    image.alt = `Иллюстрация к публикации «${post.title}»`;
-    image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error', () => {
-      image.replaceWith(portalElement('p', 'Изображение недоступно.', 'portal-meta'));
-    }, { once: true });
-    illustration.append(image);
-    image.src = url.href;
-  }
+  if (url) showImage(illustration, post, url.href);
   reader.showModal();
+  if (!post.image_mime) return;
+  illustration.append(portalElement('p', 'Загрузка изображения…', 'portal-meta'));
+  try {
+    const response = await requestData('rpc/object6_press_read_image', { query: { p_id: post.id }, timeout: 15000 });
+    if (!response.ok) throw new Error('press_image_missing');
+    const picture = await response.json();
+    if (request !== readerRequest || !reader.open) return;
+    if (!imageTypes.has(picture?.mime) || !picture?.data) throw new Error('press_image_missing');
+    showImage(illustration, post, `data:${picture.mime};base64,${picture.data}`);
+  } catch {
+    if (request === readerRequest && reader.open) {
+      illustration.replaceChildren(portalElement('p', 'Изображение недоступно.', 'portal-meta'));
+    }
+  }
 }
 
 function makePost(post) {
@@ -108,7 +165,7 @@ async function loadPosts(append = false) {
   try {
     const response = await requestData('object6_press', {
       query: {
-        select: 'kind,title,body,image_ref,author_name,reward,published_at',
+        select: 'id,kind,title,body,image_ref,image_mime,author_name,reward,published_at',
         kind: 'eq.' + kind, order: 'published_at.desc,id.desc', limit: pageSize + 1, offset
       },
       timeout: 10000
@@ -145,10 +202,33 @@ for (const mode of modes) mode.addEventListener('click', () => {
 });
 
 more.addEventListener('click', () => loadPosts(true));
+reader.addEventListener('close', () => {
+  if (reader.open) return;
+  readerRequest++;
+  byId('pressReadImage').replaceChildren();
+});
+fileInput.addEventListener('change', syncPreview);
+previewImage.addEventListener('error', () => {
+  if (!previewUrl) return;
+  previewImage.hidden = true;
+  fileInput.setCustomValidity('Файл не удалось открыть как изображение.');
+  fileInput.reportValidity();
+});
+byId('pressRemoveImage').addEventListener('click', () => {
+  fileInput.value = '';
+  syncPreview();
+  fileInput.focus();
+});
+compose.addEventListener('close', () => {
+  if (compose.open) return;
+  fileInput.value = '';
+  syncPreview();
+});
 create.addEventListener('click', () => {
   if (create.hidden || compose.open || submit.disabled) return;
   composing = kind;
   form.reset();
+  syncPreview();
   feedback.textContent = '';
   byId('pressComposeTitle').textContent = createLabel[composing];
   const reward = byId('pressRewardField');
@@ -160,7 +240,9 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submit.disabled) return;
   const values = new FormData(form);
-  const picture = values.get('image_ref').trim();
+  const file = fileInput.files[0];
+  const token = getNetworkSession();
+  const picture = values.get('image_ref')?.trim() || '';
   if (picture && !imageUrl(picture)) {
     feedback.textContent = 'Укажите ссылку HTTPS или ID файла Google Диска.';
     return;
@@ -168,19 +250,27 @@ form.addEventListener('submit', async event => {
   submit.disabled = true;
   feedback.textContent = 'Публикация…';
   try {
-    await portalRpc('press_publish', {
+    const data = file ? await encodeImage(file) : null;
+    if (!compose.open || getNetworkSession() !== token) return;
+    const publication = {
       p_kind: composing,
       p_title: values.get('title'),
       p_body: values.get('body'),
       p_image_ref: picture,
       p_reward: values.get('reward')
-    });
+    };
+    if (file) {
+      await portalRpc('press_publish_image', { ...publication, p_mime: file.type, p_data: data }, token, 30000);
+    } else {
+      await portalRpc('press_publish', publication, token);
+    }
     compose.close();
     await loadPosts();
   } catch (error) {
     feedback.textContent = {
       press_forbidden: 'У вашей роли нет права на эту публикацию.',
       press_invalid_post: 'Проверьте заголовок, текст и остальные поля.',
+      press_invalid_image: 'Проверьте формат и размер изображения. Допустимы JPEG, PNG и WebP до 2 МБ.',
       session_expired: 'Сессия истекла. Войдите в Сеть снова.'
     }[error.message] || 'Опубликовать запись не удалось. Повторите попытку.';
   } finally {

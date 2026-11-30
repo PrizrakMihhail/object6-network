@@ -36,6 +36,10 @@
           <label>Имя персонажа <input name="character_name" maxlength="64" required></label>
           <label>Код документа <input name="id_number" maxlength="64" required></label>
           <label>Первоначальный пароль <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+          <fieldset class="admin-role-options" id="adminRegistrationRoles">
+            <legend>Игровые роли</legend>
+          </fieldset>
+          <p class="admin-identity">При активации персонажа по существующему документу выбранные роли заменят прежние.</p>
           <button class="admin-button" type="submit">Зарегистрировать</button>
           <p class="admin-status" id="adminRegistrationStatus" role="status"></p>
         </form>

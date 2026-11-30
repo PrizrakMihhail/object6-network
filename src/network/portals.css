@@ -64,6 +64,9 @@
 .press-title:hover, .press-title:focus-visible { color: var(--amber); text-decoration: underline; }
 .press-excerpt { color: var(--muted); }
 .press-reader img { display: block; width: auto; max-width: 100%; max-height: 60vh; margin: 0 0 1rem; object-fit: contain; }
+.press-image-fields { display: grid; gap: .55rem; }
+.press-image-fields p { margin: 0; }
+.press-image-preview img { display: block; max-width: 100%; max-height: 12rem; margin-bottom: .5rem; object-fit: contain; }
 #pressReadTitle, #rndCardTitle { overflow-wrap: anywhere; }
 .press-body { white-space: pre-wrap; }
 .portal-stack :is(input, select, textarea):focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }

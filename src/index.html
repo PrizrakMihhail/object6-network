@@ -8,7 +8,7 @@
   <title>Сеть Объекта №6</title>
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="network/routing.css">
-  <link rel="stylesheet" href="network/portals.css">
+  <link rel="stylesheet" href="network/portals.css?v=press-images-1">
   <link rel="stylesheet" href="network/reactor.css">
   <link rel="stylesheet" href="network/sidebar-fixed.css">
   <link rel="stylesheet" href="network/network-signal.css">
@@ -396,7 +396,15 @@
       <form id="pressForm" class="portal-stack portal-form">
         <label>Заголовок <input name="title" required maxlength="160"></label>
         <label>Текст <textarea name="body" rows="8" required maxlength="20000"></textarea></label>
-        <label>Изображение <input name="image_ref" type="text" maxlength="2048" placeholder="Ссылка HTTPS или ID файла Google Диска"></label>
+        <div class="press-image-fields">
+          <label>Загрузить изображение <input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pressImageHelp"></label>
+          <p class="portal-meta" id="pressImageHelp">JPEG, PNG или WebP до 2 МБ.</p>
+          <div id="pressImagePreview" class="press-image-preview" hidden>
+            <img alt="Предпросмотр изображения">
+            <button type="button" class="portal-button" id="pressRemoveImage">Убрать файл</button>
+          </div>
+          <label id="pressImageLink">Или указать ссылку <input name="image_ref" type="text" maxlength="2048" placeholder="Ссылка HTTPS или ID файла Google Диска"></label>
+        </div>
         <label id="pressRewardField">Вознаграждение <input name="reward" maxlength="120" placeholder="Сумма и валюта или описание платы"></label>
         <div class="portal-actions"><button type="submit" class="portal-button">Опубликовать</button></div>
         <p class="portal-feedback" id="pressComposeStatus" role="status"></p>
@@ -581,7 +589,7 @@
 
   <script src="network/reactor.js?v=rnd-1"></script>
   <script type="module" src="network/tabs.js"></script>
-  <script type="module" src="network/press.js"></script>
+  <script type="module" src="network/press.js?v=press-images-1"></script>
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js?v=rnd-1"></script>
   <script type="module" src="network/structures.js?v=rnd-1"></script>
