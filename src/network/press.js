@@ -9,8 +9,13 @@ const status = byId('pressStatus');
 const more = byId('pressMore');
 const create = byId('pressCreate');
 const edit = byId('pressEdit');
+const deletePost = byId('pressDelete');
 const compose = byId('pressComposeDialog');
 const reader = byId('pressReadDialog');
+const deleteDialog = byId('pressDeleteDialog');
+const deleteForm = byId('pressDeleteForm');
+const deleteSubmit = deleteForm.querySelector('[type="submit"]');
+const deleteStatus = byId('pressDeleteStatus');
 const form = byId('pressForm');
 const feedback = byId('pressComposeStatus');
 const submit = form.querySelector('[type="submit"]');
@@ -22,6 +27,7 @@ const previewImage = preview.querySelector('img');
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const maxImageBytes = 2 * 1024 * 1024;
 const createLabel = { article: 'Новая статья', announcement: 'Новое объявление' };
+const editLabel = { article: 'Редактирование статьи', announcement: 'Редактирование объявления' };
 const kindLabel = { article: 'Статья', announcement: 'Объявление' };
 const allowed = { article: ['PRESS'], announcement: ['PRESS', 'BAR', 'CHIEF'] };
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
@@ -34,13 +40,24 @@ let offset = 0;
 let composing;
 let viewedPost;
 let editingPost;
+let deletingPost;
 let previewUrl;
 let readerRequest = 0;
+const imageRequests = new WeakMap();
+const thumbnails = new WeakMap();
+const thumbnailObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    thumbnailObserver.unobserve(entry.target);
+    loadThumbnail(entry.target, thumbnails.get(entry.target));
+  }
+}, { rootMargin: '160px' }) : null;
 
 function syncPermission() {
   create.textContent = createLabel[kind];
   create.hidden = !allowed[kind].some(role => roles.includes(role));
-  edit.hidden = viewedPost?.kind !== 'article' || !roles.includes('PRESS');
+  const canManage = Boolean(viewedPost && allowed[viewedPost.kind].some(role => roles.includes(role)));
+  edit.hidden = deletePost.hidden = !canManage;
 }
 
 async function refreshPermission() {
@@ -103,21 +120,56 @@ function encodeImage(file) {
   });
 }
 
-function showImage(illustration, post, src) {
+function showImage(illustration, post, src, thumbnail = false) {
   const image = portalElement('img');
-  image.alt = `Иллюстрация к публикации «${post.title}»`;
+  image.alt = thumbnail ? '' : `Иллюстрация к публикации «${post.title}»`;
   image.referrerPolicy = 'no-referrer';
   image.addEventListener('error', () => {
-    image.replaceWith(portalElement('p', 'Изображение недоступно.', 'portal-meta'));
+    if (thumbnail) illustration.hidden = true;
+    else image.replaceWith(portalElement('p', 'Изображение недоступно.', 'portal-meta'));
+  }, { once: true });
+  if (!thumbnail && post.kind === 'article') image.addEventListener('load', () => {
+    if (image.parentElement !== illustration || !image.naturalHeight) return;
+    const width = Math.min(image.naturalWidth, 440 * image.naturalWidth / image.naturalHeight);
+    illustration.style.setProperty('--press-image-width', `${Math.max(1, width)}px`);
   }, { once: true });
   illustration.replaceChildren(image);
   image.src = src;
+}
+
+function uploadedImage(post) {
+  let request = imageRequests.get(post);
+  if (!request) {
+    request = (async () => {
+      const response = await requestData('rpc/object6_press_read_image', { query: { p_id: post.id }, timeout: 15000 });
+      if (!response.ok) throw new Error('press_image_missing');
+      const picture = await response.json();
+      if (!imageTypes.has(picture?.mime) || !picture?.data) throw new Error('press_image_missing');
+      return `data:${picture.mime};base64,${picture.data}`;
+    })().catch(error => {
+      imageRequests.delete(post);
+      throw error;
+    });
+    imageRequests.set(post, request);
+  }
+  return request;
+}
+
+async function loadThumbnail(slot, post) {
+  try {
+    const src = imageUrl(post.image_ref)?.href || (post.image_mime ? await uploadedImage(post) : '');
+    if (src) showImage(slot, post, src, true);
+    else slot.hidden = true;
+  } catch {
+    slot.hidden = true;
+  }
 }
 
 async function readPost(post) {
   const request = ++readerRequest;
   viewedPost = post;
   syncPermission();
+  reader.dataset.kind = post.kind;
   byId('pressReadTitle').textContent = post.title;
   byId('pressReadKind').textContent = kindLabel[post.kind];
   byId('pressReadByline').textContent = byline(post);
@@ -126,6 +178,7 @@ async function readPost(post) {
   reward.textContent = post.reward ? `Вознаграждение · ${post.reward}` : '';
   reward.hidden = !post.reward;
   const illustration = byId('pressReadImage');
+  illustration.style.removeProperty('--press-image-width');
   illustration.replaceChildren();
   const url = imageUrl(post.image_ref);
   if (url) showImage(illustration, post, url.href);
@@ -133,12 +186,9 @@ async function readPost(post) {
   if (!post.image_mime) return;
   illustration.append(portalElement('p', 'Загрузка изображения…', 'portal-meta'));
   try {
-    const response = await requestData('rpc/object6_press_read_image', { query: { p_id: post.id }, timeout: 15000 });
-    if (!response.ok) throw new Error('press_image_missing');
-    const picture = await response.json();
+    const src = await uploadedImage(post);
     if (request !== readerRequest || !reader.open) return;
-    if (!imageTypes.has(picture?.mime) || !picture?.data) throw new Error('press_image_missing');
-    showImage(illustration, post, `data:${picture.mime};base64,${picture.data}`);
+    showImage(illustration, post, src);
   } catch {
     if (request === readerRequest && reader.open) {
       illustration.replaceChildren(portalElement('p', 'Изображение недоступно.', 'portal-meta'));
@@ -148,6 +198,8 @@ async function readPost(post) {
 
 function makePost(post) {
   const article = portalElement('article', null, 'press-post');
+  const content = portalElement('div');
+  article.classList.toggle('is-announcement', post.kind === 'announcement');
   const button = portalElement('button', post.title, 'press-title');
   button.type = 'button';
   button.setAttribute('aria-haspopup', 'dialog');
@@ -155,15 +207,27 @@ function makePost(post) {
   const title = portalElement('h2');
   title.append(button);
   const excerpt = post.body.replace(/\s+/g, ' ').slice(0, 240);
-  article.append(portalElement('p', byline(post), 'portal-meta'), title,
+  content.append(portalElement('p', byline(post), 'portal-meta'), title,
     portalElement('p', excerpt + (post.body.length > 240 ? '…' : ''), 'press-excerpt'));
-  if (post.reward) article.append(portalElement('p', `Вознаграждение · ${post.reward}`, 'press-reward'));
+  if (post.reward) content.append(portalElement('p', `Вознаграждение · ${post.reward}`, 'press-reward'));
+  article.append(content);
+  if (post.kind === 'article' && (post.image_mime || post.image_ref)) {
+    const slot = portalElement('div', null, 'press-thumbnail');
+    article.classList.add('has-photo');
+    article.append(slot);
+    if (thumbnailObserver) {
+      thumbnails.set(slot, post);
+      thumbnailObserver.observe(slot);
+    } else loadThumbnail(slot, post);
+  }
   return article;
 }
 
 async function loadPosts(append = false) {
   const request = ++loadRequest;
   if (!append) {
+    thumbnailObserver?.disconnect();
+    feed.dataset.kind = kind;
     feed.replaceChildren();
     offset = 0;
     more.hidden = true;
@@ -236,20 +300,21 @@ compose.addEventListener('close', () => {
 });
 function openComposer(post) {
   if (compose.open || submit.disabled) return;
-  composing = kind;
+  composing = post?.kind || kind;
   editingPost = post;
   form.reset();
   if (post) {
     form.elements.namedItem('title').value = post.title;
     form.elements.namedItem('body').value = post.body;
     form.elements.namedItem('image_ref').value = post.image_ref || '';
+    form.elements.namedItem('reward').value = post.reward || '';
   }
   syncPreview();
   feedback.textContent = '';
-  byId('pressComposeTitle').textContent = post ? 'Редактирование статьи' : createLabel[composing];
+  byId('pressComposeTitle').textContent = post ? editLabel[composing] : createLabel[composing];
   submit.textContent = post ? 'Сохранить изменения' : 'Опубликовать';
   const reward = byId('pressRewardField');
-  reward.hidden = reward.querySelector('input').disabled = Boolean(post) || composing === 'article';
+  reward.hidden = reward.querySelector('input').disabled = composing === 'article';
   compose.showModal();
 }
 
@@ -258,6 +323,43 @@ create.addEventListener('click', () => {
 });
 edit.addEventListener('click', () => {
   if (!edit.hidden && reader.open) openComposer(viewedPost);
+});
+deletePost.addEventListener('click', () => {
+  if (deletePost.hidden || !reader.open || deleteDialog.open || deleteSubmit.disabled) return;
+  deletingPost = viewedPost;
+  const noun = deletingPost.kind === 'article' ? 'статью' : 'объявление';
+  byId('pressDeleteTitle').textContent = `Удалить ${noun}?`;
+  byId('pressDeleteMessage').textContent = `«${deletingPost.title}» будет удалено из ленты без возможности восстановления.`;
+  deleteStatus.textContent = '';
+  deleteDialog.showModal();
+});
+byId('pressCancelDelete').addEventListener('click', () => deleteDialog.close());
+deleteDialog.addEventListener('cancel', event => {
+  if (deleteSubmit.disabled) event.preventDefault();
+});
+deleteForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (deleteSubmit.disabled || !deleteDialog.open || deletePost.hidden) return;
+  const post = deletingPost;
+  const buttons = deleteDialog.querySelectorAll('button');
+  buttons.forEach(button => { button.disabled = true; });
+  deleteStatus.textContent = 'Удаление…';
+  try {
+    await portalRpc('press_delete_post', { p_id: post.id, p_kind: post.kind, p_revision: post.revision });
+    deleteDialog.close();
+    if (reader.open && viewedPost?.id === post.id) reader.close();
+    await loadPosts();
+  } catch (error) {
+    deleteStatus.textContent = {
+      press_forbidden: 'У вашей роли нет права удалить эту публикацию.',
+      press_edit_conflict: 'Публикация уже изменена. Откройте актуальную версию из ленты.',
+      press_post_missing: 'Публикация уже недоступна.',
+      session_expired: 'Сессия истекла. Войдите в Сеть снова.'
+    }[error.message] || 'Удалить публикацию не удалось. Повторите попытку.';
+    if (error.message === 'press_edit_conflict' || error.message === 'press_post_missing') loadPosts();
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
 });
 
 form.addEventListener('submit', async event => {
@@ -285,12 +387,10 @@ form.addEventListener('submit', async event => {
       p_reward: values.get('reward')
     };
     if (post) {
-      const updated = await portalRpc('press_update_article', {
+      const updated = await portalRpc('press_update_post', {
+        ...publication,
         p_id: post.id,
         p_revision: post.revision,
-        p_title: publication.p_title,
-        p_body: publication.p_body,
-        p_image_ref: picture,
         p_clear_image: !file && !picture && (values.has('clear_image') || Boolean(post.image_ref)),
         p_mime: file?.type ?? null,
         p_data: data
@@ -308,11 +408,11 @@ form.addEventListener('submit', async event => {
       press_forbidden: 'У вашей роли нет права на эту публикацию.',
       press_invalid_post: 'Проверьте заголовок, текст и остальные поля.',
       press_invalid_image: 'Проверьте формат и размер изображения. Допустимы JPEG, PNG и WebP до 2 МБ.',
-      press_edit_conflict: 'Статья уже изменена. Скопируйте свой текст, закройте форму и откройте актуальную версию из ленты.',
-      press_article_missing: 'Эта статья больше недоступна.',
+      press_edit_conflict: 'Публикация уже изменена. Скопируйте свой текст, закройте форму и откройте актуальную версию из ленты.',
+      press_post_missing: 'Публикация больше недоступна.',
       session_expired: 'Сессия истекла. Войдите в Сеть снова.'
     }[error.message] || (post ? 'Сохранить изменения не удалось. Повторите попытку.' : 'Опубликовать запись не удалось. Повторите попытку.');
-    if (error.message === 'press_edit_conflict' || error.message === 'press_article_missing') loadPosts();
+    if (error.message === 'press_edit_conflict' || error.message === 'press_post_missing') loadPosts();
   } finally {
     submit.disabled = false;
   }
@@ -322,6 +422,7 @@ window.addEventListener('network-session-change', () => {
   roles = [];
   syncPermission();
   if (compose.open && !getNetworkSession()) compose.close();
+  if (deleteDialog.open && !getNetworkSession()) deleteDialog.close();
   if (!page.hidden) refreshPermission();
 });
 function openPress() {

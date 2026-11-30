@@ -8,7 +8,7 @@
   <title>Сеть Объекта №6</title>
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="network/routing.css">
-  <link rel="stylesheet" href="network/portals.css?v=press-edit-1">
+  <link rel="stylesheet" href="network/portals.css?v=press-layout-1">
   <link rel="stylesheet" href="network/reactor.css">
   <link rel="stylesheet" href="network/sidebar-fixed.css">
   <link rel="stylesheet" href="network/network-signal.css">
@@ -385,10 +385,28 @@
       <div class="portal-stack press-reader">
         <p id="pressReadByline" class="portal-meta"></p>
         <p id="pressReadReward"></p>
-        <div id="pressReadImage"></div>
-        <p id="pressReadBody" class="press-body"></p>
-        <div class="portal-actions"><button type="button" class="portal-button" id="pressEdit" aria-haspopup="dialog" hidden>Редактировать статью</button></div>
+        <div class="press-reader-copy">
+          <div id="pressReadImage"></div>
+          <p id="pressReadBody" class="press-body"></p>
+        </div>
+        <div class="portal-actions">
+          <button type="button" class="portal-button" id="pressEdit" aria-haspopup="dialog" hidden>Редактировать</button>
+          <button type="button" class="portal-button press-danger" id="pressDelete" aria-haspopup="dialog" hidden>Удалить</button>
+        </div>
       </div>
+    </div>
+  </dialog>
+  <dialog id="pressDeleteDialog" class="document-dialog" aria-labelledby="pressDeleteTitle" aria-describedby="pressDeleteMessage">
+    <div class="doc-window press-delete-window">
+      <header><div><small>ПРЕССА</small><h2 id="pressDeleteTitle">Удаление публикации</h2></div><form method="dialog"><button aria-label="Закрыть">×</button></form></header>
+      <form id="pressDeleteForm" class="portal-stack portal-form">
+        <p id="pressDeleteMessage"></p>
+        <div class="portal-actions">
+          <button type="button" class="portal-button" id="pressCancelDelete" autofocus>Отмена</button>
+          <button type="submit" class="portal-button press-danger">Удалить</button>
+        </div>
+        <p id="pressDeleteStatus" class="portal-feedback" role="status"></p>
+      </form>
     </div>
   </dialog>
   <dialog id="pressComposeDialog" class="document-dialog" aria-labelledby="pressComposeTitle">
@@ -591,7 +609,7 @@
 
   <script src="network/reactor.js?v=rnd-1"></script>
   <script type="module" src="network/tabs.js"></script>
-  <script type="module" src="network/press.js?v=press-edit-1"></script>
+  <script type="module" src="network/press.js?v=press-layout-1"></script>
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js?v=rnd-1"></script>
   <script type="module" src="network/structures.js?v=rnd-1"></script>

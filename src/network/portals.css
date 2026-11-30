@@ -69,7 +69,41 @@
 .press-image-preview img { display: block; max-width: 100%; max-height: 12rem; margin-bottom: .5rem; object-fit: contain; }
 .portal-form .press-clear-image:not([hidden]) { display: flex; align-items: center; }
 .portal-form .press-clear-image input { width: auto; }
-#pressEdit[hidden] { display: none; }
+#pressReadDialog .portal-actions > [hidden] { display: none; }
 #pressReadTitle, #rndCardTitle { overflow-wrap: anywhere; }
 .press-body { white-space: pre-wrap; }
+#pressReadDialog[data-kind="article"] .doc-window { width: min(52rem, calc(100vw - 30px)); }
+#pressReadDialog[data-kind="article"] h2 { font: 600 clamp(1.55rem, 5vw, 2.6rem)/1.1 Georgia, "Times New Roman", serif; }
+[data-kind="article"] .press-reader { padding: clamp(1rem, 4vw, 2rem); }
+[data-kind="article"] .press-reader .portal-meta { margin-bottom: 1rem; }
+[data-kind="article"] .press-reader-copy { display: flow-root; }
+[data-kind="article"] .press-body {
+  color: var(--text);
+  font: 1.125rem/1.65 Georgia, "Times New Roman", serif;
+}
+[data-kind="article"] #pressReadImage:not(:empty) {
+  float: right;
+  width: min(45%, var(--press-image-width, 16rem));
+  margin: .2rem 0 .75rem clamp(.75rem, 3vw, 1.25rem);
+}
+[data-kind="article"] #pressReadImage img { width: 100%; height: auto; max-height: none; margin: 0; }
+.press-reader .portal-actions:not(:has(button:not([hidden]))) { display: none; }
+.press-reader .portal-actions { margin-top: .85rem; }
+.press-feed[data-kind="announcement"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.press-post.is-announcement { padding: clamp(.55rem, 2.4vw, .9rem); }
+.press-post.is-announcement .press-title { font-size: clamp(.95rem, 2vw, 1.25rem); }
+.press-post.is-announcement .press-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: .875rem;
+}
+.press-post.has-photo { display: grid; grid-template-columns: minmax(0, 1fr) min(25%, 7rem); gap: .85rem; }
+.press-thumbnail { aspect-ratio: 4 / 3; overflow: hidden; background: var(--line); }
+.press-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.press-post.has-photo:has(.press-thumbnail[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.press-danger { color: var(--red); }
+.press-danger:hover, .press-danger:focus-visible { color: var(--red); border-color: var(--red); }
+.press-delete-window { width: min(30rem, calc(100vw - 30px)); }
 .portal-stack :is(input, select, textarea):focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }
