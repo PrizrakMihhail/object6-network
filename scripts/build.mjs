@@ -1,7 +1,7 @@
 import { cp, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { writeSupabaseConfig } from './build-supabase-config.mjs';
-import { puzzles } from '../src/g4/puzzles.js';
+import { getPuzzle } from '../src/g4/puzzles.js';
 
 const root = new URL('../', import.meta.url);
 const source = new URL('src/', root);
@@ -49,10 +49,11 @@ async function buildVaultPages(directory) {
   ];
 
   for (const { filename, content, ...fields } of pages) {
-    const { password, maxAttempts } = puzzles[fields.puzzle];
+    const { difficulty, wordLength, maxAttempts } = getPuzzle(fields.puzzle);
     const values = {
       ...fields,
-      wordLength: password.length,
+      difficulty,
+      wordLength,
       attemptBlocks: Array(maxAttempts).fill('■').join(' '),
       vault: (await readFile(new URL(content, templates), 'utf8')).trim()
     };

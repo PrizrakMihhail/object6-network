@@ -143,8 +143,8 @@ html[data-theme="shard"] {
   }
   :is(.doc-window article, .doc-meta, .access-dialog p:not(.eyebrow), .reactor-instructions, .gate-copy) { color: var(--muted); }
   :is(.doc-window article h3, .doc-meta b, .gate-kicker, .gate-frame h1) { color: var(--cyan); border-color: var(--line); }
-  :is(dialog button:not(.reactor-rotor), .gate-cancel, .leisure-card button) { color: var(--text); background: #1b2155; border-color: var(--line2); }
-  :is(dialog button:not(.reactor-rotor), .leisure-card button):not(:disabled):hover { background: #294477; color: #ebf9ff; }
+  :is(dialog button:not(.reactor-rotor, .character-hack-memory button), .gate-cancel, .leisure-card button) { color: var(--text); background: #1b2155; border-color: var(--line2); }
+  :is(dialog button:not(.reactor-rotor, .character-hack-memory button), .leisure-card button):not(:disabled):hover { background: #294477; color: #ebf9ff; }
   :is(.doc-meta, .access-dialog label, .microreader-status, .microreader-machine > footer) { border-color: var(--line); }
   .routing-access h2 { color: var(--red); }
   .microreader-status, .microreader-stage figcaption { color: var(--cyan); }

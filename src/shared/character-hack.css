@@ -65,7 +65,10 @@
   font-size: .875rem;
 }
 .character-hack-intro p { margin: 0; }
-.character-hack-dialog [data-hack-attempts] { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
+.character-hack-intro [data-hack-hint-guide] { color: var(--muted, #a6b8aa); }
+.character-hack-summary { margin: .75rem 0 0; font-size: .875rem; }
+.character-hack-summary:empty { display: none; }
+.character-hack-dialog [data-hack-lives] { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
 .character-hack-dialog [data-hack-blocks] { color: var(--hack-accent); letter-spacing: .18em; }
 
 .character-hack-grid {
@@ -98,19 +101,21 @@
 }
 .character-hack-address { opacity: .78; }
 .character-hack-memory button {
+  appearance: none;
   color: inherit;
   font: inherit;
+  letter-spacing: inherit;
   text-shadow: inherit;
+  text-transform: inherit;
+  vertical-align: baseline;
   border: none;
+  border-radius: 0;
   padding: 0;
   background: transparent;
 }
-.character-hack-memory button:not(:disabled):is(:hover, :focus-visible) {
+.character-hack-memory button:not(:disabled):focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 1px;
-  background: var(--dump-active);
-  color: #000;
-  text-shadow: none;
 }
 .character-hack-memory[data-locked],
 .character-hack-memory button:is([data-used], [data-pending]) {

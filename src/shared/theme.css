@@ -168,7 +168,7 @@ html[data-theme="terminal"] {
   }
   :is(.hack-head h1, .vault-head h1, .mail-message h2, .mail-body, .mail-body p, .gate-frame h1) { color: var(--text); }
   .keyboard-help, .keyboard-help-toggle { background: var(--bg); color: var(--amber); border-color: var(--line2); }
-  :focus-visible {
+  :focus-visible:not(.character-hack-memory button) {
     outline-color: var(--amber) !important;
     box-shadow: none !important;
   }
@@ -177,7 +177,7 @@ html[data-theme="terminal"] {
     transition: none;
   }
 
-  :is(button:not(.reactor-rotor), .nav-item, .node-filter, .doc-row, .gate-cancel, .leisure-card) {
+  :is(button:not(.reactor-rotor, .character-hack-memory button), .nav-item, .node-filter, .doc-row, .gate-cancel, .leisure-card) {
     background-image: none;
     text-shadow: none;
   }
@@ -190,7 +190,7 @@ html[data-theme="terminal"] {
   :is(.theme-switch, .brand-mark, .sidebar .nav-item, .sidebar .terminal-status,
       .routing-map, .routing-node, .status-strip, .leisure-games, .leisure-titlebar,
       .network-dialog, .message-notification, .mail-unread, .reactor-layer-mark, .reactor-terminal-body, dialog,
-      button:not(.reactor-rotor), input, select, textarea) {
+      button:not(.reactor-rotor, .character-hack-memory button), input, select, textarea) {
     border-radius: 0;
     box-shadow: none;
   }
@@ -302,14 +302,14 @@ html[data-theme="terminal"] {
     box-shadow: none;
   }
 
-  :is(dialog button:not(.reactor-rotor), .leisure-card button, .gate-cancel) {
+  :is(dialog button:not(.reactor-rotor, .character-hack-memory button), .leisure-card button, .gate-cancel) {
     border-color: var(--line2);
     background: var(--panel);
     color: var(--text);
     font-family: var(--mono);
   }
 
-  :is(dialog button:not(.reactor-rotor), .leisure-card button, .gate-cancel):not(:disabled):hover,
+  :is(dialog button:not(.reactor-rotor, .character-hack-memory button), .leisure-card button, .gate-cancel):not(:disabled):hover,
   .access-dialog form button[type="submit"] {
     background: var(--amber);
     color: var(--bg);
