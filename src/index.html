@@ -8,8 +8,8 @@
   <title>Сеть Объекта №6</title>
   <link rel="stylesheet" href="network/styles.css">
   <link rel="stylesheet" href="network/routing.css">
-  <link rel="stylesheet" href="network/portals.css?v=press-layout-1">
-  <link rel="stylesheet" href="network/press-print.css">
+  <link rel="stylesheet" href="network/portals.css?v=press-caption-1">
+  <link rel="stylesheet" href="network/press-print.css?v=press-caption-1">
   <link rel="stylesheet" href="network/reactor.css">
   <link rel="stylesheet" href="network/sidebar-fixed.css">
   <link rel="stylesheet" href="network/network-signal.css">
@@ -390,6 +390,7 @@
           <div id="pressReadImage"></div>
           <p id="pressReadBody" class="press-body"></p>
         </div>
+        <p id="pressReadSignature" class="press-signature" hidden></p>
         <div class="portal-actions">
           <button type="button" class="portal-button" id="pressPrint" hidden>Печать / PDF</button>
           <button type="button" class="portal-button" id="pressEdit" aria-haspopup="dialog" hidden>Редактировать</button>
@@ -407,12 +408,14 @@
       </header>
       <header class="press-print-heading">
         <h1 data-print-title></h1>
-        <p data-print-byline></p>
       </header>
       <div class="press-print-copy" data-print-copy>
-        <figure class="press-print-photo" hidden><img alt="Фотография к статье"></figure>
+        <figure class="press-print-photo" hidden>
+          <img alt="Фотография к статье">
+          <figcaption hidden></figcaption>
+        </figure>
       </div>
-      <footer class="press-print-footer"><strong>Глас Фрисити</strong><span data-print-date></span></footer>
+      <footer class="press-print-footer"><strong data-print-signature></strong><span data-print-date></span></footer>
     </article>
   </template>
   <dialog id="pressDeleteDialog" class="document-dialog" aria-labelledby="pressDeleteTitle" aria-describedby="pressDeleteMessage">
@@ -443,8 +446,10 @@
           </div>
           <label id="pressImageLink">Или указать ссылку <input name="image_ref" type="text" maxlength="2048" placeholder="Ссылка HTTPS или ID файла Google Диска"></label>
           <label id="pressClearImage" class="press-clear-image" hidden><input name="clear_image" type="checkbox"> Убрать загруженное изображение</label>
+          <label>Подпись к фото <input name="photo_caption" maxlength="240" disabled></label>
         </div>
         <label id="pressRewardField">Вознаграждение <input name="reward" maxlength="120" placeholder="Сумма и валюта или описание платы"></label>
+        <label id="pressAnonymousField" class="press-checkbox"><input name="anonymous" type="checkbox"> Опубликовать анонимно</label>
         <div class="portal-actions"><button type="submit" class="portal-button">Опубликовать</button></div>
         <p class="portal-feedback" id="pressComposeStatus" role="status"></p>
       </form>
@@ -628,7 +633,7 @@
 
   <script src="network/reactor.js?v=rnd-1"></script>
   <script type="module" src="network/tabs.js"></script>
-  <script type="module" src="network/press.js?v=press-print-1"></script>
+  <script type="module" src="network/press.js?v=press-caption-1"></script>
   <script type="module" src="network/archive.js"></script>
   <script type="module" src="network/routing.js?v=rnd-1"></script>
   <script type="module" src="network/structures.js?v=rnd-1"></script>

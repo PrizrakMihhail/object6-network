@@ -67,8 +67,25 @@
 .press-image-fields { display: grid; gap: .55rem; }
 .press-image-fields p { margin: 0; }
 .press-image-preview img { display: block; max-width: 100%; max-height: 12rem; margin-bottom: .5rem; object-fit: contain; }
-.portal-form .press-clear-image:not([hidden]) { display: flex; align-items: center; }
-.portal-form .press-clear-image input { width: auto; }
+.portal-form :is(.press-clear-image, .press-checkbox):not([hidden]) { display: flex; align-items: center; }
+.portal-form :is(.press-clear-image, .press-checkbox) input { width: auto; }
+.press-reader figure { margin: 0 0 1rem; }
+.press-reader figure img { margin: 0 auto; }
+.press-reader figcaption {
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.press-reader .press-signature {
+  margin: 1rem 0 0;
+  padding-top: .65rem;
+  border-top: 1px solid var(--line2);
+  font-size: .875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
 #pressReadDialog .portal-actions > [hidden] { display: none; }
 #pressReadTitle, #rndCardTitle { overflow-wrap: anywhere; }
 .press-body { white-space: pre-wrap; }
@@ -87,6 +104,7 @@
   margin: .2rem 0 .75rem clamp(.75rem, 3vw, 1.25rem);
 }
 [data-kind="article"] #pressReadImage img { width: 100%; height: auto; max-height: none; margin: 0; }
+[data-kind="article"] #pressReadImage figure { margin: 0; }
 .press-reader .portal-actions:not(:has(button:not([hidden]))) { display: none; }
 .press-reader .portal-actions { margin-top: .85rem; }
 .press-feed[data-kind="announcement"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }

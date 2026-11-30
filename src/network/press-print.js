@@ -19,12 +19,19 @@ async function loadImage(image, src) {
   }
 }
 
-async function fillPhoto(figure, source) {
+export function pressSignature(post) {
+  return ['Глас Фрисити', post.author_name].filter(Boolean).join(' — ');
+}
+
+async function fillPhoto(figure, source, caption) {
   const src = await source.catch(() => null);
   const image = figure.querySelector('img');
   if (!src || !(await loadImage(image, src))) return;
   const width = Math.min(75, 90 * image.naturalWidth / image.naturalHeight);
   figure.style.setProperty('--photo-width', `${width}mm`);
+  const label = figure.querySelector('figcaption');
+  label.textContent = caption || '';
+  label.hidden = !caption;
   figure.hidden = false;
 }
 
@@ -32,7 +39,7 @@ export async function makePressPrintSheet(post, photoSource) {
   const template = document.getElementById('pressPrintTemplate');
   const sheet = document.importNode(template.content.firstElementChild, true);
   sheet.querySelector('[data-print-title]').textContent = post.title;
-  sheet.querySelector('[data-print-byline]').textContent = post.author_name;
+  sheet.querySelector('[data-print-signature]').textContent = pressSignature(post);
   sheet.querySelector('[data-print-date]').textContent = `Фрисити, ${printDate.format(new Date(post.published_at))}`;
 
   const copy = sheet.querySelector('[data-print-copy]');
@@ -47,7 +54,7 @@ export async function makePressPrintSheet(post, photoSource) {
   const logo = sheet.querySelector('[data-print-logo]');
   await Promise.all([
     loadImage(logo, logoUrl.href).then(loaded => { logo.hidden = !loaded; }),
-    fillPhoto(sheet.querySelector('.press-print-photo'), photoSource)
+    fillPhoto(sheet.querySelector('.press-print-photo'), photoSource, post.photo_caption)
   ]);
   return sheet;
 }
