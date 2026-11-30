@@ -77,9 +77,12 @@ async function refreshPermission() {
   syncPermission();
 }
 
+function publicationDate(post) {
+  return dateFormat.format(new Date(post.published_at));
+}
+
 function byline(post) {
-  const date = dateFormat.format(new Date(post.published_at));
-  return post.kind === 'announcement' && post.author_name ? `${post.author_name} · ${date}` : date;
+  return [post.author_name, publicationDate(post)].filter(Boolean).join(' · ');
 }
 
 function imageUrl(ref) {
@@ -224,7 +227,7 @@ async function readPost(post) {
   reader.dataset.kind = post.kind;
   byId('pressReadTitle').textContent = post.title;
   byId('pressReadKind').textContent = kindLabel[post.kind];
-  byId('pressReadByline').textContent = byline(post);
+  byId('pressReadByline').textContent = post.kind === 'article' ? publicationDate(post) : byline(post);
   const signature = byId('pressReadSignature');
   signature.hidden = post.kind !== 'article';
   signature.textContent = signature.hidden ? '' : pressSignature(post);

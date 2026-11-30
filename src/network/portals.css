@@ -72,6 +72,7 @@
 .press-reader figure { margin: 0 0 1rem; }
 .press-reader figure img { margin: 0 auto; }
 .press-reader figcaption {
+  font-style: italic;
   margin-top: .35rem;
   color: var(--muted);
   font-size: .8125rem;
