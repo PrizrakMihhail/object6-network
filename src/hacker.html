@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11161a">
+  <meta name="description" content="Учебные симуляторы терминала Сети Объекта №6">
+  <title>Песочница хакера — Сеть Объекта №6</title>
+  <link rel="stylesheet" href="hacker/hacker.css">
+  <script src="hacker/workbench.js" type="module"></script>
+</head>
+<body>
+  <a href="#sandboxMain" class="hack-skip">К содержанию</a>
+  <header class="hack-top">
+    <div class="hack-wrap">
+      <a class="hack-back" href="index.html"><span aria-hidden="true">←</span> Сеть Объекта №6</a>
+      <span class="hack-access-label" id="sandboxAccessLabel">Проверка доступа</span>
+    </div>
+  </header>
+  <main class="hack-wrap" id="sandboxMain">
+    <section class="hack-hero" aria-labelledby="sandboxTitle">
+      <div>
+        <h1 id="sandboxTitle">Песочница<br> хакера</h1>
+        <p>Тренировочные задачи для терминала Сети.</p>
+      </div>
+      <div class="hack-hero-screen" aria-hidden="true">
+        <svg viewBox="0 0 360 92" preserveAspectRatio="none">
+          <path d="M0 61H29V44H45V16H64V73H86V61H112V40H129V27H149V56H172V56H193V43H214V71H239V20H257V52H277V52H300V34H320V63H341V51H360"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="hack-gate" id="sandboxGate" aria-label="Проверка доступа">
+      <p id="sandboxAccess" role="status">Проверяю игровую сессию…</p>
+      <div class="hack-actions">
+        <button class="hack-button" type="button" id="sandboxRetry" hidden>Проверить снова</button>
+        <a class="hack-button" href="index.html" id="sandboxLogin" hidden>Войти через Сеть</a>
+      </div>
+    </section>
+
+    <div class="hack-workspace" id="sandboxWorkspace" hidden>
+      <nav class="hack-programs" aria-labelledby="programListTitle">
+        <h2 id="programListTitle">Симуляторы</h2>
+        <ul id="programList"></ul>
+      </nav>
+      <section class="hack-console" aria-labelledby="programTitle">
+        <header class="hack-console-head">
+          <div>
+            <p id="programCategory" class="hack-category"></p>
+            <h2 id="programTitle" tabindex="-1"></h2>
+            <p id="programSummary"></p>
+          </div>
+          <span class="hack-console-status" id="programState">Готовность</span>
+        </header>
+        <div class="hack-console-body">
+          <div id="programBrief">
+            <h3>Правила</h3>
+            <p id="programInstructions"></p>
+            <form class="hack-setup" id="programSetup">
+              <fieldset>
+                <legend>Уровень сложности</legend>
+                <div class="hack-levels">
+                  <label><input type="radio" name="level" value="1"> <span>1</span></label>
+                  <label><input type="radio" name="level" value="2"> <span>2</span></label>
+                  <label><input type="radio" name="level" value="3" checked> <span>3</span></label>
+                  <label><input type="radio" name="level" value="4"> <span>4</span></label>
+                  <label><input type="radio" name="level" value="5"> <span>5</span></label>
+                </div>
+              </fieldset>
+              <p id="programDifficulty" class="hack-difficulty"></p>
+              <button class="hack-button hack-primary" id="programStart" type="submit">Начать сеанс</button>
+            </form>
+          </div>
+          <div class="hack-stage" id="programStage" tabindex="-1" hidden></div>
+          <p class="hack-result" role="status" id="programResult" hidden></p>
+          <div class="hack-actions" id="programControls" hidden>
+            <button class="hack-button" id="programLeave" type="button">К настройкам</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

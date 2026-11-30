@@ -113,6 +113,7 @@ function setSession(token, user = null) {
   byId('profileUsername').textContent = user?.username ?? '';
   byId('profileRoles').textContent = user?.roles?.join(', ') || '—';
   byId('adminLink').hidden = user?.can_administer !== true;
+  byId('hackerLink').hidden = user?.can_administer !== true;
   if (!token) {
     pendingSend = null;
     composeForm.reset();
