@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f9f8f3">
-  <meta name="description" content="Почтовый сервер и архив разработок лаборатории Мазтек">
+  <meta name="description" content="Почтовый сервер, архив разработок и сканер лаборатории Мазтек">
   <title>Лаборатория Мазтек — Сеть Объекта №6</title>
   <link rel="stylesheet" href="maztek/lab.css">
   <script src="maztek/connection.js" defer></script>
   <script src="maztek/document-reader.js" type="module"></script>
   <script src="maztek/navigation.js" type="module"></script>
+  <script src="maztek/scanner.js" type="module"></script>
 </head>
 <body class="lab">
   <div id="labPage">
@@ -25,6 +26,7 @@
         <a href="#mail">Почта</a>
         <a href="#research">Разработки</a>
         <a href="#flytrap">«Мухоловка»</a>
+        <a href="#scanner">Сканирование</a>
       </nav>
       <a class="lab-link lab-help" href="maztek/documents/codes.html" data-lab-document="Справка о кодах" aria-haspopup="dialog">
         <span aria-hidden="true">?</span> Справка о кодах
@@ -55,6 +57,11 @@
             <span class="lab-card-icon" aria-hidden="true">⊕</span>
             <h2>Система «Мухоловка»</h2>
             <p>Состояние доступа к закрытой системе лаборатории.</p>
+          </a></li>
+          <li><a class="lab-section-card" href="#scanner">
+            <span class="lab-card-icon" aria-hidden="true">⌗</span>
+            <h2>Сканирование</h2>
+            <p>Приём и чтение кодов по NFC и Bluetooth.</p>
           </a></li>
         </ul>
       </section>
@@ -107,6 +114,40 @@
       <section class="lab-view lab-panel" id="flytrap" aria-labelledby="labFlytrapTitle" tabindex="-1">
         <div class="section-head"><h1 id="labFlytrapTitle">Система «Мухоловка»</h1></div>
         <p class="lab-locked">Доступ к системе закрыт <span>MAZTECH</span></p>
+      </section>
+
+      <section class="lab-view lab-panel lab-scanner" id="scanner" aria-labelledby="labScannerTitle" tabindex="-1" data-scan-state="waiting">
+        <div class="section-head"><h1 id="labScannerTitle">Сканирование</h1></div>
+        <div class="lab-scanner-console">
+          <div class="lab-scanner-controls">
+            <fieldset id="labScannerModes">
+              <legend>Источник кода</legend>
+              <label>
+                <input type="radio" name="labScannerMode" value="nfc">
+                Телефон · NFC
+              </label>
+              <label>
+                <input type="radio" name="labScannerMode" value="bluetooth" checked>
+                Компьютер · Bluetooth
+              </label>
+            </fieldset>
+            <button type="button" class="lab-link" id="labScannerConnect" aria-describedby="labScannerReceiver" disabled>Подключить Bluetooth</button>
+            <p id="labScannerReceiver" role="status">Подключите устройство, которое передаёт код.</p>
+            <button type="button" class="lab-link lab-scanner-start" id="labScannerStart" disabled>Сканировать</button>
+          </div>
+          <div class="lab-scanner-display" id="labScannerDisplay">
+            <div class="lab-scanner-frame" aria-hidden="true">
+              <div class="lab-scanner-reticle"></div>
+              <div class="lab-scanner-beam"></div>
+            </div>
+            <p id="labScannerStatus" role="status">Ожидание кода</p>
+            <div class="lab-scanner-progress" aria-hidden="true"><div></div></div>
+            <div class="lab-scanner-result">
+              <span id="labScannerCodeLabel">Полученный код</span>
+              <output id="labScannerCode" aria-labelledby="labScannerCodeLabel" dir="auto"></output>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
