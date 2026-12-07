@@ -1,0 +1,4 @@
+project_id = "object6-network"
+
+[functions.checkpoint-scan]
+verify_jwt = false

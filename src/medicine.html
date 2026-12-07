@@ -124,7 +124,9 @@
         </div>
         <div class="medicine-field">
           <label for="exposureMinutes">Просрочка возвращения из Запретной зоны, мин</label>
-          <input id="exposureMinutes" name="overdue_minutes" type="text" inputmode="text" maxlength="24" autocomplete="off" aria-describedby="exposureGuide" required>
+          <input id="exposureMinutes" name="overdue_minutes" type="text" inputmode="text" maxlength="24" autocomplete="off" aria-describedby="exposureGuide exposureCheckpointStatus" required>
+          <button class="medicine-button medicine-checkpoint-fetch" id="exposureCheckpoint" type="button" disabled>Взять с КПП</button>
+          <p class="medicine-status" id="exposureCheckpointStatus" role="status" hidden></p>
           <p class="medicine-field-help" id="exposureGuide">0 или «-» — без просрочки. 1–5 минут — лёгкая просрочка, 6–10 минут — тяжёлая, больше 10 минут — смертельная. Осложнения могут повысить критичность диагноза.</p>
         </div>
         <fieldset class="medicine-field" id="complications">

@@ -14,6 +14,10 @@ const patientList = byId('patientList');
 const diseaseList = byId('diseaseList');
 const status = byId('medicineStatus');
 const admissionStatus = byId('admissionStatus');
+const patientIdInput = byId('patientId');
+const exposureInput = byId('exposureMinutes');
+const exposureCheckpoint = byId('exposureCheckpoint');
+const exposureCheckpointStatus = byId('exposureCheckpointStatus');
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const numbers = new Intl.NumberFormat('ru');
 const severityNames = ['Минимальная', 'Лёгкая', 'Тяжёлая', 'Угрожающая жизни'];
@@ -46,6 +50,10 @@ let canAdmit = false;
 let caseLoadError = '';
 let diseaseLoadError = '';
 const admissionDrafts = new Map();
+let exposurePatient = '';
+let exposureFromCheckpoint = false;
+let checkpointLookupTimer;
+let checkpointLookupVersion = 0;
 let analysis;
 
 function element(tag, content, className) {
@@ -338,7 +346,47 @@ async function loadMedicine() {
 function showAdmission() {
   setStatus(admissionStatus);
   admission.showModal();
-  byId('patientId').focus();
+  patientIdInput.focus();
+  if (!exposureInput.value.trim()) void loadCheckpointExposure();
+}
+
+function currentPatientId() {
+  return patientIdInput.value.trim().toLowerCase();
+}
+
+function cancelCheckpointLookup() {
+  clearTimeout(checkpointLookupTimer);
+  checkpointLookupVersion += 1;
+  setStatus(exposureCheckpointStatus);
+}
+
+async function loadCheckpointExposure() {
+  clearTimeout(checkpointLookupTimer);
+  const patient = currentPatientId();
+  if (!patient || !admission.open || !canAdmit || !token) return;
+  const version = ++checkpointLookupVersion;
+  setStatus(exposureCheckpointStatus, 'Сверка с КПП…');
+  try {
+    const { overdue_minutes: minutes, returned_at: returnedAt } = await rpc('checkpoint_overdue', {
+      p_token: token, p_patient_id: patient
+    });
+    if (version !== checkpointLookupVersion || !admission.open) return;
+    if (!Number.isInteger(minutes) || minutes < 0) {
+      if (exposureFromCheckpoint) exposureInput.value = '';
+      exposureFromCheckpoint = false;
+      setStatus(exposureCheckpointStatus, 'У КПП нет подтверждённого возврата для этого поступления. Укажите просрочку вручную.');
+      return;
+    }
+    exposureInput.value = String(minutes);
+    exposurePatient = patient;
+    exposureFromCheckpoint = true;
+    setStatus(exposureCheckpointStatus, `По последнему возврату через КПП · ${dateFormat.format(new Date(returnedAt))}`);
+  } catch (error) {
+    if (version !== checkpointLookupVersion || !admission.open) return;
+    const message = error.message === 'service_unavailable'
+      ? 'Данные КПП недоступны. Укажите просрочку вручную.' : messageFor(error);
+    setStatus(exposureCheckpointStatus, message, true);
+  }
 }
 
 const analysisDuration = 10000;
@@ -397,6 +445,30 @@ async function saveAnalysis(run) {
 
 openAdmission.addEventListener('click', showAdmission);
 byId('admissionCancel').addEventListener('click', () => admission.close());
+admission.addEventListener('close', cancelCheckpointLookup);
+admissionForm.addEventListener('reset', () => {
+  cancelCheckpointLookup();
+  exposurePatient = '';
+  exposureFromCheckpoint = false;
+  exposureCheckpoint.disabled = true;
+});
+patientIdInput.addEventListener('input', () => {
+  cancelCheckpointLookup();
+  const patient = currentPatientId();
+  exposureCheckpoint.disabled = !patient;
+  if (exposurePatient && exposurePatient !== patient) {
+    exposureInput.value = '';
+    exposurePatient = '';
+    exposureFromCheckpoint = false;
+  }
+  if (patient && !exposureInput.value.trim()) checkpointLookupTimer = setTimeout(loadCheckpointExposure, 450);
+});
+exposureInput.addEventListener('input', () => {
+  cancelCheckpointLookup();
+  exposurePatient = currentPatientId();
+  exposureFromCheckpoint = false;
+});
+exposureCheckpoint.addEventListener('click', loadCheckpointExposure);
 byId('analysisCancel').addEventListener('click', () => closeAnalysis(true));
 byId('analysisBack').addEventListener('click', () => closeAnalysis(true));
 byId('analysisRetry').addEventListener('click', () => saveAnalysis(analysis));

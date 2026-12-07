@@ -4,6 +4,8 @@ node_modules/
 !.env.example
 /dist/
 /.build-*/
+/firmware/checkpoint/.pio/
+/firmware/checkpoint/include/checkpoint_config.h
 *.tar.gz
 *.log
 .DS_Store

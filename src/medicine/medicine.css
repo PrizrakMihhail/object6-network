@@ -181,6 +181,7 @@ a { color: var(--accent); }
 .medicine-field { min-width: 0; }
 fieldset.medicine-field { margin: 0; padding: .35rem 0 0; border: 0; }
 .medicine-field-help { margin: 0; color: var(--muted); font-size: .82rem; }
+.medicine-checkpoint-fetch { justify-self: start; }
 .medicine-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .35rem .65rem; }
 .medicine-option { display: flex; gap: .35rem; align-items: baseline; }
 .medicine-option input { flex: none; }

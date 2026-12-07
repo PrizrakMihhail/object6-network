@@ -102,8 +102,8 @@ function setSession(token, user = null) {
   saveNetworkSession(token);
   window.dispatchEvent(new Event('network-session-change'));
 
-  byId('accountButtonLabel').textContent = user?.name || user?.username || 'Войти';
-  byId('profileName').textContent = user?.name || user?.username || '—';
+  byId('accountButtonLabel').textContent = user ? user.name?.trim() || 'Профиль' : 'Войти';
+  byId('profileName').textContent = user?.name?.trim() || '—';
   byId('profileFaction').textContent = user?.faction || '—';
   byId('profileUsername').textContent = user?.username ?? '';
   byId('profileRoles').textContent = user?.roles?.join(', ') || '—';
@@ -276,7 +276,10 @@ onSubmit(loginForm, accountStatus, async data => {
   const target = loginTarget;
   accountDialog.close();
   if (target) openMail();
-  else showNotice('Вы вошли в сеть.');
+  else {
+    const name = result.profile?.name?.trim();
+    showNotice(name ? `Добро пожаловать, ${name}.` : 'Вы вошли в сеть.');
+  }
 });
 
 logoutButton.addEventListener('click', async () => {
