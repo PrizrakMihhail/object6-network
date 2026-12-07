@@ -92,6 +92,12 @@ bool displayDecision(const JsonDocument &response) {
     showResult("Выход запрещён", "Нужен осмотр");
   } else if (strcmp(result, "exit_denied_unwell") == 0) {
     showResult("Выход запрещён", "Нездоров");
+  } else if (strcmp(result, "scan_cooldown") == 0) {
+    const int seconds = response["retry_after_seconds"] | 0;
+    if (seconds < 1 || seconds > 60) return false;
+    char remaining[24];
+    snprintf(remaining, sizeof(remaining), "%d сек", seconds);
+    showResult("Повторите через", remaining);
   } else if (strcmp(result, "entry_allowed") == 0) {
     showResult("Вход разрешён");
   } else if (strcmp(result, "entry_late") == 0) {

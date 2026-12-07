@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 
-type Reader = { direction: 'in' | 'out'; token_sha256: string };
+type Reader = { direction: 'in' | 'out' | 'auto'; token_sha256: string };
 type Config = {
   readersJson?: string;
   supabaseUrl?: string;
@@ -24,7 +24,7 @@ function parseReaders(source: string | undefined) {
   const readers = new Map<string, Reader>();
   for (const [id, reader] of Object.entries(parsed)) {
     if (!readerIdPattern.test(id) || !reader || typeof reader.token_sha256 !== 'string'
-      || !tokenPattern.test(reader.token_sha256) || (reader.direction !== 'in' && reader.direction !== 'out')) {
+      || !tokenPattern.test(reader.token_sha256) || !['in', 'out', 'auto'].includes(reader.direction)) {
       throw new Error('Invalid reader configuration');
     }
     readers.set(id, { direction: reader.direction, token_sha256: reader.token_sha256 });
@@ -112,6 +112,10 @@ export function createScanHandler(config: Config, send = fetch) {
       if (upstream.ok) {
         if (payload?.result === 'exit_allowed' && Number.isInteger(payload.max_time) && payload.max_time > 0) {
           return result(200, 'exit_allowed', { max_time: payload.max_time });
+        }
+        if (payload?.result === 'scan_cooldown' && Number.isInteger(payload.retry_after_seconds)
+          && payload.retry_after_seconds >= 1 && payload.retry_after_seconds <= 60) {
+          return result(200, 'scan_cooldown', { retry_after_seconds: payload.retry_after_seconds });
         }
         if (decisions.has(payload?.result)) return result(200, payload.result);
       } else {
