@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b0a">
+  <title>КПП — Сеть Объекта №6</title>
+  <link rel="stylesheet" href="network/styles.css">
+  <link rel="stylesheet" href="shared/theme.css">
+  <link rel="stylesheet" href="checkpoint/checkpoint.css">
+  <script src="shared/theme.js"></script>
+  <script src="checkpoint/checkpoint.js" type="module"></script>
+</head>
+<body>
+  <a class="checkpoint-skip" href="#checkpointMain">К реестру</a>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="На главную">
+      <span class="brand-mark" aria-hidden="true">06</span>
+      <span><b>ОБЪЕКТ №6</b><small>INTERNAL RESEARCH NETWORK</small></span>
+    </a>
+    <a class="checkpoint-back" href="index.html">← В Сеть</a>
+  </header>
+
+  <main class="checkpoint-main" id="checkpointMain" tabindex="-1">
+    <h1>КПП</h1>
+    <p id="checkpointAccess" role="status">Проверка допуска…</p>
+    <button class="checkpoint-button" id="checkpointRetry" type="button" hidden>Повторить</button>
+
+    <section id="checkpointWorkspace" aria-label="Реестр проходов" hidden>
+      <dl class="checkpoint-counts" aria-label="Состояние участников">
+        <div><dt>Всего игроков</dt><dd id="checkpointTotal">0</dd></div>
+        <div><dt>В Стрелковой зоне</dt><dd id="checkpointOutside">0</dd></div>
+        <div><dt>Просрочили возврат</dt><dd id="checkpointLate">0</dd></div>
+      </dl>
+
+      <div class="checkpoint-toolbar">
+        <label class="checkpoint-search">Имя персонажа или номер документа
+          <input id="checkpointSearch" type="search" autocomplete="off">
+        </label>
+        <label class="checkpoint-option">
+          <input id="checkpointOutsideOnly" type="checkbox"> Только игроки снаружи
+        </label>
+        <button class="checkpoint-button" id="checkpointRefresh" type="button">Обновить</button>
+      </div>
+      <p class="checkpoint-sync" id="checkpointSync"></p>
+      <p class="checkpoint-notice" id="checkpointNotice" role="status"></p>
+
+      <table class="checkpoint-roster" aria-label="Проходы игроков" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Персонаж</th>
+            <th scope="col" role="columnheader">№ документа</th>
+            <th scope="col" role="columnheader">Статус</th>
+            <th scope="col" role="columnheader">Последний выход</th>
+            <th scope="col" role="columnheader">Последний вход</th>
+            <th scope="col" role="columnheader">Лимит</th>
+            <th scope="col" role="columnheader">Ручные действия</th>
+          </tr>
+        </thead>
+        <tbody id="checkpointRoster" role="rowgroup"></tbody>
+      </table>
+      <p class="checkpoint-empty" id="checkpointEmpty" hidden></p>
+    </section>
+  </main>
+
+  <template id="checkpointRow">
+    <tr role="row">
+      <th scope="row" class="checkpoint-name" role="rowheader"></th>
+      <td class="checkpoint-document" role="cell"><span class="checkpoint-cell-label" aria-hidden="true">№ документа</span><span data-document></span></td>
+      <td class="checkpoint-location" role="cell">
+        <span class="checkpoint-zone" data-zone></span>
+        <small class="checkpoint-deadline" data-deadline hidden></small>
+      </td>
+      <td class="checkpoint-timestamp" role="cell"><span class="checkpoint-cell-label" aria-hidden="true">Последний выход</span><time data-out></time></td>
+      <td class="checkpoint-timestamp" role="cell"><span class="checkpoint-cell-label" aria-hidden="true">Последний вход</span><time data-in></time></td>
+      <td class="checkpoint-limit" role="cell"><span class="checkpoint-cell-label" aria-hidden="true">Лимит</span><span data-limit></span></td>
+      <td class="checkpoint-actions-cell" role="cell">
+        <div class="checkpoint-actions">
+          <button class="checkpoint-button" type="button" data-action="out">Выход</button>
+          <button class="checkpoint-button" type="button" data-action="in">Вход</button>
+          <button class="checkpoint-button checkpoint-button-reset" type="button" data-action="reset" aria-haspopup="dialog">Сбросить сканы</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <dialog class="checkpoint-dialog" id="checkpointResetDialog" aria-labelledby="checkpointResetTitle">
+    <form id="checkpointResetForm">
+      <h2 id="checkpointResetTitle">Сбросить сканы</h2>
+      <p id="checkpointResetPlayer"></p>
+      <label class="checkpoint-reset-reason">Причина сброса
+        <textarea name="reason" rows="3" maxlength="240" required></textarea>
+      </label>
+      <label class="checkpoint-option" id="checkpointResetSafe" hidden>
+        <input type="checkbox" name="confirm_safe"> Подтверждаю, что игрок вернулся в Безопасную зону.
+      </label>
+      <p class="checkpoint-notice" id="checkpointResetNotice" role="status"></p>
+      <footer>
+        <button class="checkpoint-button" type="button" id="checkpointResetCancel">Отмена</button>
+        <button class="checkpoint-button checkpoint-button-reset" type="submit">Сбросить сканы</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

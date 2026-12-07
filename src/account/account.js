@@ -107,6 +107,8 @@ function setSession(token, user = null) {
   byId('profileFaction').textContent = user?.faction || '—';
   byId('profileUsername').textContent = user?.username ?? '';
   byId('profileRoles').textContent = user?.roles?.join(', ') || '—';
+  byId('checkpointLink').hidden = user?.can_administer !== true
+    && !user?.roles?.some(role => role.trim().toUpperCase() === 'CHECKPOINT');
   byId('adminLink').hidden = user?.can_administer !== true;
   byId('hackerLink').hidden = user?.can_administer !== true;
   if (!token) {
