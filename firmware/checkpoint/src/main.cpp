@@ -88,6 +88,10 @@ bool displayDecision(const JsonDocument &response) {
     char limit[40];
     snprintf(limit, sizeof(limit), "Лимит %d мин", minutes);
     showResult("Выход разрешён", minutes > 0 && minutes <= 9999 ? limit : "");
+  } else if (strcmp(result, "exit_denied_unexamined") == 0) {
+    showResult("Выход запрещён", "Нужен осмотр");
+  } else if (strcmp(result, "exit_denied_unwell") == 0) {
+    showResult("Выход запрещён", "Нездоров");
   } else if (strcmp(result, "entry_allowed") == 0) {
     showResult("Вход разрешён");
   } else if (strcmp(result, "entry_late") == 0) {

@@ -16,7 +16,6 @@ const status = byId('medicineStatus');
 const admissionStatus = byId('admissionStatus');
 const patientIdInput = byId('patientId');
 const exposureInput = byId('exposureMinutes');
-const exposureCheckpoint = byId('exposureCheckpoint');
 const exposureCheckpointStatus = byId('exposureCheckpointStatus');
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
 const numbers = new Intl.NumberFormat('ru');
@@ -51,7 +50,6 @@ let caseLoadError = '';
 let diseaseLoadError = '';
 const admissionDrafts = new Map();
 let exposurePatient = '';
-let exposureFromCheckpoint = false;
 let checkpointLookupTimer;
 let checkpointLookupVersion = 0;
 let analysis;
@@ -372,14 +370,11 @@ async function loadCheckpointExposure() {
     });
     if (version !== checkpointLookupVersion || !admission.open || patient !== currentPatientId()) return;
     if (!Number.isInteger(minutes) || minutes < 0) {
-      if (exposureFromCheckpoint) exposureInput.value = '';
-      exposureFromCheckpoint = false;
       setStatus(exposureCheckpointStatus, 'У КПП нет подтверждённого возврата для этого поступления. Укажите просрочку вручную.');
       return;
     }
     exposureInput.value = String(minutes);
     exposurePatient = patient;
-    exposureFromCheckpoint = true;
     setStatus(exposureCheckpointStatus, `По последнему возврату через КПП · ${dateFormat.format(new Date(returnedAt))}`);
   } catch (error) {
     if (version !== checkpointLookupVersion || !admission.open || patient !== currentPatientId()) return;
@@ -449,7 +444,6 @@ admission.addEventListener('close', cancelCheckpointLookup);
 admissionForm.addEventListener('reset', () => {
   cancelCheckpointLookup();
   exposurePatient = '';
-  exposureFromCheckpoint = false;
 });
 patientIdInput.addEventListener('input', () => {
   cancelCheckpointLookup();
@@ -457,22 +451,12 @@ patientIdInput.addEventListener('input', () => {
   if (exposurePatient && exposurePatient !== patient) {
     exposureInput.value = '';
     exposurePatient = '';
-    exposureFromCheckpoint = false;
   }
   if (patient && !exposureInput.value.trim()) checkpointLookupTimer = setTimeout(loadCheckpointExposure, 450);
 });
 exposureInput.addEventListener('input', () => {
   cancelCheckpointLookup();
   exposurePatient = currentPatientId();
-  exposureFromCheckpoint = false;
-});
-exposureCheckpoint.addEventListener('click', () => {
-  if (!currentPatientId()) {
-    setStatus(exposureCheckpointStatus, 'Введите номер документа пациента.', true);
-    patientIdInput.focus();
-    return;
-  }
-  void loadCheckpointExposure();
 });
 byId('analysisCancel').addEventListener('click', () => closeAnalysis(true));
 byId('analysisBack').addEventListener('click', () => closeAnalysis(true));

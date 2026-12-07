@@ -12,7 +12,9 @@ const cardPattern = /^(?:[0-9a-f]{8}|[0-9a-f]{14}|[0-9a-f]{20})$/i;
 const scanPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const tokenPattern = /^[0-9a-f]{64}$/;
 const maxBodyBytes = 512;
-const decisions = new Set(['entry_allowed', 'entry_late', 'already_inside', 'already_outside']);
+const decisions = new Set([
+  'entry_allowed', 'entry_late', 'already_inside', 'already_outside', 'exit_denied_unexamined', 'exit_denied_unwell',
+]);
 const encoder = new TextEncoder();
 
 function parseReaders(source: string | undefined) {

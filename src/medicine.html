@@ -7,7 +7,7 @@
   <meta name="description" content="Реестр пациентов и справочник заболеваний Медблока Объекта №6">
   <title>Медблок — Сеть Объекта №6</title>
   <link rel="stylesheet" href="medicine/medicine.css">
-  <script src="medicine/medicine.js?v=checkpoint-intake-2" type="module"></script>
+  <script src="medicine/medicine.js?v=checkpoint-intake-3" type="module"></script>
 </head>
 <body class="medicine">
   <a class="medicine-skip" href="#medicineMain">К содержанию</a>
@@ -125,7 +125,6 @@
         <div class="medicine-field">
           <label for="exposureMinutes">Просрочка возвращения из Запретной зоны, мин</label>
           <input id="exposureMinutes" name="overdue_minutes" type="text" inputmode="text" maxlength="24" autocomplete="off" aria-describedby="exposureGuide exposureCheckpointStatus" required>
-          <button class="medicine-button medicine-checkpoint-fetch" id="exposureCheckpoint" type="button">Взять с КПП</button>
           <p class="medicine-status" id="exposureCheckpointStatus" role="status" hidden></p>
           <p class="medicine-field-help" id="exposureGuide">0 или «-» — без просрочки. 1–5 минут — лёгкая просрочка, 6–10 минут — тяжёлая, больше 10 минут — смертельная. Осложнения могут повысить критичность диагноза.</p>
         </div>

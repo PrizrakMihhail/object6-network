@@ -34,6 +34,12 @@ const errors = {
   checkpoint_state_changed: 'Показания игрока изменились. Проверьте обновлённую строку и заново откройте сброс.'
 };
 const accessErrors = new Set(['session_expired', 'character_inactive', 'checkpoint_forbidden']);
+const statusNames = {
+  safe: 'В безопасной зоне',
+  outside: 'В стрелковой зоне',
+  unexamined: 'Не обследован',
+  unwell: 'Нездоров'
+};
 const players = new Map();
 const unsettledPasses = new Map();
 let reading = false;
@@ -44,14 +50,12 @@ let resetSelection = null;
 let lastSync = null;
 let serverTime = 0;
 let timeZone;
-let stampFormat;
 let timeFormat;
 
 function useTimeZone(zone) {
-  if (stampFormat && zone === timeZone) return;
+  if (timeFormat && zone === timeZone) return;
   timeZone = zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-  stampFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'medium', timeZone });
-  timeFormat = new Intl.DateTimeFormat('ru', { timeStyle: 'medium', timeZone });
+  timeFormat = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
 }
 
 function showNotice(node, message = '', kind = '') {
@@ -66,7 +70,7 @@ function playerLabel(player) {
 function updateTime(node, value) {
   if (value) {
     node.dateTime = value;
-    node.textContent = stampFormat.format(new Date(value));
+    node.textContent = timeFormat.format(new Date(value));
   } else {
     node.removeAttribute('datetime');
     node.textContent = '—';
@@ -81,6 +85,7 @@ function renderRoster() {
 
   for (const [id, { player, row }] of players) {
     const outside = player.status === 'outside';
+    const exitBlocked = player.status === 'unexamined' || player.status === 'unwell';
     const deadline = outside && player.deadline_at ? new Date(player.deadline_at) : null;
     const late = deadline && deadline.getTime() < serverTime;
     const pending = unsettledPasses.get(id);
@@ -98,17 +103,17 @@ function renderRoster() {
     updateTime(row.querySelector('[data-in]'), player.player_in);
 
     const zone = row.querySelector('[data-zone]');
-    zone.textContent = outside ? 'В Стрелковой зоне' : 'В Безопасной зоне';
-    zone.toggleAttribute('data-outside', outside);
+    zone.textContent = statusNames[player.status] ?? '—';
+    zone.dataset.status = player.status;
     const deadlineLabel = row.querySelector('[data-deadline]');
     deadlineLabel.hidden = !deadline;
     deadlineLabel.toggleAttribute('data-overdue', Boolean(late));
-    if (deadline) deadlineLabel.textContent = `${late ? 'Просрочено с' : 'Вернуться до'} ${stampFormat.format(deadline)}`;
+    if (deadline) deadlineLabel.textContent = `${late ? 'Просрочено с' : 'Вернуться до'} ${timeFormat.format(deadline)}`;
 
     for (const button of row.querySelectorAll('button[data-action]')) {
       const direction = button.dataset.action;
       const repeating = pending?.direction === direction;
-      button.disabled = actionInProgress || Boolean(pending && !repeating);
+      button.disabled = actionInProgress || Boolean(pending && !repeating) || (direction === 'out' && exitBlocked && !repeating);
       if (direction === 'in') button.textContent = repeating ? 'Повторить вход' : 'Вход';
       if (direction === 'out') button.textContent = repeating ? 'Повторить выход' : 'Выход';
       button.setAttribute('aria-label', `${button.textContent} — ${playerLabel(player)}`);
@@ -238,12 +243,15 @@ async function registerPass(player, direction, button) {
     unsettledPasses.delete(id);
     const messages = {
       exit_allowed: 'Выход разрешён',
+      exit_denied_unexamined: 'Выход запрещён до осмотра в лазарете',
+      exit_denied_unwell: 'Выход запрещён, пока активна болезнь',
       entry_allowed: 'Вход разрешён',
       entry_late: 'Вход разрешён. Игроку нужно обратиться в лазарет',
-      already_outside: 'Игрок уже в Стрелковой зоне',
-      already_inside: 'Игрок уже в Безопасной зоне'
+      already_outside: 'Игрок уже в стрелковой зоне',
+      already_inside: 'Игрок уже в безопасной зоне'
     };
-    showNotice(notice, `${playerLabel(player)} — ${messages[result.result]}.`, result.result === 'entry_late' ? 'warning' : 'success');
+    const kind = result.result.startsWith('exit_denied_') ? 'error' : result.result === 'entry_late' ? 'warning' : 'success';
+    showNotice(notice, `${playerLabel(player)} — ${messages[result.result]}.`, kind);
   } catch (error) {
     if (accessErrors.has(error.message)) {
       endAccess(errors[error.message]);
