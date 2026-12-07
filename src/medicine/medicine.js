@@ -370,7 +370,7 @@ async function loadCheckpointExposure() {
     const { overdue_minutes: minutes, returned_at: returnedAt } = await rpc('checkpoint_overdue', {
       p_token: token, p_patient_id: patient
     });
-    if (version !== checkpointLookupVersion || !admission.open) return;
+    if (version !== checkpointLookupVersion || !admission.open || patient !== currentPatientId()) return;
     if (!Number.isInteger(minutes) || minutes < 0) {
       if (exposureFromCheckpoint) exposureInput.value = '';
       exposureFromCheckpoint = false;
@@ -382,7 +382,7 @@ async function loadCheckpointExposure() {
     exposureFromCheckpoint = true;
     setStatus(exposureCheckpointStatus, `По последнему возврату через КПП · ${dateFormat.format(new Date(returnedAt))}`);
   } catch (error) {
-    if (version !== checkpointLookupVersion || !admission.open) return;
+    if (version !== checkpointLookupVersion || !admission.open || patient !== currentPatientId()) return;
     const message = error.message === 'service_unavailable'
       ? 'Данные КПП недоступны. Укажите просрочку вручную.' : messageFor(error);
     setStatus(exposureCheckpointStatus, message, true);
@@ -450,12 +450,10 @@ admissionForm.addEventListener('reset', () => {
   cancelCheckpointLookup();
   exposurePatient = '';
   exposureFromCheckpoint = false;
-  exposureCheckpoint.disabled = true;
 });
 patientIdInput.addEventListener('input', () => {
   cancelCheckpointLookup();
   const patient = currentPatientId();
-  exposureCheckpoint.disabled = !patient;
   if (exposurePatient && exposurePatient !== patient) {
     exposureInput.value = '';
     exposurePatient = '';
@@ -468,7 +466,14 @@ exposureInput.addEventListener('input', () => {
   exposurePatient = currentPatientId();
   exposureFromCheckpoint = false;
 });
-exposureCheckpoint.addEventListener('click', loadCheckpointExposure);
+exposureCheckpoint.addEventListener('click', () => {
+  if (!currentPatientId()) {
+    setStatus(exposureCheckpointStatus, 'Введите номер документа пациента.', true);
+    patientIdInput.focus();
+    return;
+  }
+  void loadCheckpointExposure();
+});
 byId('analysisCancel').addEventListener('click', () => closeAnalysis(true));
 byId('analysisBack').addEventListener('click', () => closeAnalysis(true));
 byId('analysisRetry').addEventListener('click', () => saveAnalysis(analysis));
